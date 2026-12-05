@@ -1,0 +1,60 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { projects } from '../../data/projects';
+
+export async function getStaticPaths() {
+  const guides = await getCollection('guides');
+  return guides.map((guide) => ({
+    params: { slug: guide.id },
+    props: { guide },
+  }));
+}
+
+const { guide } = Astro.props;
+const { Content } = await render(guide);
+
+const related = guide.data.relatedProject
+  ? projects.find((p) => p.slug === guide.data.relatedProject)
+  : undefined;
+---
+
+<BaseLayout
+  title={`${guide.data.title} — fondasi.dev`}
+  description={guide.data.description}
+>
+  <article class="article-wrap">
+    <div class="container">
+      <header class="article-header">
+        <a href="/guides" class="section-link">&larr; Back to Guides</a>
+        <h1>{guide.data.title}</h1>
+        <p class="article-desc">{guide.data.description}</p>
+        <div class="article-meta">
+          <span class="badge">{guide.data.category}</span>
+          <span>Published {guide.data.publishedAt.toISOString().slice(0, 10)}</span>
+          <span>{guide.data.readingTime}</span>
+        </div>
+      </header>
+
+      <div class="prose">
+        <Content />
+      </div>
+
+      {related && (
+        <aside class="article-callout">
+          <span class="card-index">REFERENCE IMPLEMENTATION</span>
+          <h3 style="margin: 0;">See these defaults in {related.name}</h3>
+          <p style="margin: 0; color: var(--text-muted); font-size: 0.94rem;">
+            {related.description}
+          </p>
+          <div class="project-links" style="border-top: none; padding-top: 0.4rem;">
+            <a href={`/projects/${related.slug}`}>Architecture details &rarr;</a>
+            <a href={related.repoUrl} target="_blank" rel="noopener noreferrer">
+              Inspect on GitHub &rarr;
+            </a>
+          </div>
+        </aside>
+      )}
+    </div>
+  </article>
+</BaseLayout>

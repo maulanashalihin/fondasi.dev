@@ -1,0 +1,66 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const guides = (await getCollection('guides')).sort(
+  (a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime()
+);
+---
+
+<BaseLayout
+  title="Guides — fondasi.dev"
+  description="Technical guides on web performance optimization, security engineering, and resilient architectures."
+>
+  <section class="page-hero">
+    <div class="container">
+      <p class="section-kicker">Engineering Library</p>
+      <h1>Guides &amp; Deep-Dives</h1>
+      <p>
+        Practical explanations of why web systems slow down or leak—and how to build them cleanly from the ground up.
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="filter-row" role="group" aria-label="Filter guides by category">
+        <button type="button" class="filter-btn" data-filter="all" aria-pressed="true">all ({guides.length})</button>
+        <button type="button" class="filter-btn" data-filter="performance" aria-pressed="false">performance</button>
+        <button type="button" class="filter-btn" data-filter="security" aria-pressed="false">security</button>
+        <button type="button" class="filter-btn" data-filter="architecture" aria-pressed="false">architecture</button>
+      </div>
+
+      <div class="grid-3" id="guides-grid">
+        {guides.map((guide) => (
+          <a href={`/guides/${guide.id}`} class="card" data-category={guide.data.category}>
+            <span class="badge">{guide.data.category}</span>
+            <h3>{guide.data.title}</h3>
+            <p>{guide.data.description}</p>
+            <div class="card-meta">
+              <span>{guide.data.publishedAt.toISOString().slice(0, 10)}</span>
+              <span>{guide.data.readingTime}</span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    (() => {
+      const buttons = document.querySelectorAll('.filter-btn');
+      const cards = document.querySelectorAll('#guides-grid .card');
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const filter = btn.getAttribute('data-filter');
+          buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+          cards.forEach((card) => {
+            const cat = card.getAttribute('data-category');
+            const show = filter === 'all' || cat === filter;
+            card.style.display = show ? 'flex' : 'none';
+          });
+        });
+      });
+    })();
+  </script>
+</BaseLayout>

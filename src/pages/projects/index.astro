@@ -1,0 +1,65 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { projects } from '../../data/projects';
+---
+
+<BaseLayout
+  title="Projects — fondasi.dev"
+  description="Open-source tools and reference architectures built around speed, simplicity, and security by default."
+>
+  <section class="page-hero">
+    <div class="container">
+      <p class="section-kicker">Open-Source Ecosystem</p>
+      <h1>Tools &amp; Reference Architectures</h1>
+      <p>
+        Production foundations and publishing tools built to put performance and security defaults into everyday code—for engineers and AI-assisted builders alike.
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container" style="display: flex; flex-direction: column; gap: 1.5rem;">
+      {projects.map((project, idx) => (
+        <article id={project.slug} class="card" style="padding: 2rem;">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem;">
+            <span class="card-index">0{idx + 1} / {project.badge.toUpperCase()}</span>
+            <span class="badge badge-neutral">{project.license}</span>
+          </div>
+
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.75rem;">
+            <h2 style="margin: 0; font-size: 1.5rem; letter-spacing: -0.02em;">
+              <a href={`/projects/${project.slug}`}>{project.name}</a>
+            </h2>
+            <span style="color: var(--accent-text); font-size: 0.9rem;">{project.tagline}</span>
+          </div>
+
+          <p style="max-width: 78ch;">{project.description}</p>
+
+          <ul style="margin: 0.25rem 0; padding-left: 1.25rem; color: var(--text-muted); font-size: 0.94rem;">
+            {project.highlights.map((item) => (
+              <li style="margin-bottom: 0.35rem;">{item}</li>
+            ))}
+          </ul>
+
+          <div class="tag-list">
+            {project.stack.map((tech) => (
+              <span class="badge badge-neutral">{tech}</span>
+            ))}
+          </div>
+
+          <div class="project-links">
+            <a href={`/projects/${project.slug}`}>View full details &rarr;</a>
+            <a href={project.repoUrl} target="_blank" rel="noopener noreferrer">
+              Source on GitHub &rarr;
+            </a>
+            {project.liveUrl && (
+              <a href={project.liveUrl} target="_blank" rel="noopener noreferrer">
+                Visit {project.liveLabel ?? 'Live Site'} &rarr;
+              </a>
+            )}
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

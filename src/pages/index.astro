@@ -1,0 +1,231 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { projects } from '../data/projects';
+import { siteConfig } from '../data/site';
+
+const mailtoHref = `mailto:${siteConfig.contact.email}?subject=${encodeURIComponent(siteConfig.contact.subject)}`;
+
+const guides = (await getCollection('guides')).sort(
+  (a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime()
+);
+---
+
+<BaseLayout>
+  <section class="hero">
+    <div class="container hero-inner">
+      <div class="eyebrow">
+        <span class="eyebrow-dot" aria-hidden="true"></span>
+        <span>Performance &amp; Security Engineering</span>
+      </div>
+
+      <h1>Code is cheap.<br />Speed and security aren&rsquo;t.</h1>
+
+      <p class="hero-sub">
+        Notes and deep-dives on web performance, security engineering, and how resilient systems are built.
+      </p>
+
+      <div class="cta-row">
+        <a href="/guides" class="btn btn-primary">Read the Guides &rarr;</a>
+        <a href="#projects" class="btn btn-secondary">Open-Source Tools</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <p class="section-kicker">Why &amp; How-To</p>
+          <h2 class="section-title">What we explore here</h2>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <article class="card">
+          <span class="card-index">01 / PERFORMANCE ENGINEERING</span>
+          <h3>Latency budgets, SQLite tuning, and subtraction</h3>
+          <p>
+            Why removing network hops, ORM layers, and unnecessary runtime abstractions beats bolting on caches later. Measured approaches to sub-20ms responses and single-file operations.
+          </p>
+        </article>
+
+        <article class="card">
+          <span class="card-index">02 / SECURITY ENGINEERING</span>
+          <h3>Guardrails that hold up under AI-speed shipping</h3>
+          <p>
+            Argon2id hashing, CSRF validation, route-level rate limiting, HttpOnly sessions, and compile-time checks—built into the architecture before the first feature ships.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="guides">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <p class="section-kicker">Engineering Notes</p>
+          <h2 class="section-title">Latest Guides</h2>
+        </div>
+        <a href="/guides" class="section-link">All guides &rarr;</a>
+      </div>
+
+      <div class="grid-3">
+        {guides.map((guide) => (
+          <a href={`/guides/${guide.id}`} class="card">
+            <span class="badge">{guide.data.category}</span>
+            <h3>{guide.data.title}</h3>
+            <p>{guide.data.description}</p>
+            <div class="card-meta">
+              <span>{guide.data.publishedAt.toISOString().slice(0, 10)}</span>
+              <span>{guide.data.readingTime}</span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="projects">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <p class="section-kicker">Reference Implementations</p>
+          <h2 class="section-title">Open-Source Tools We Build</h2>
+        </div>
+        <a href="/projects" class="section-link">Architecture breakdown &rarr;</a>
+      </div>
+
+      <div class="grid-2">
+        {projects.map((project) => (
+          <article class="card">
+            <div>
+              <h3>{project.name}</h3>
+              <p style="margin-top: 0.25rem; color: var(--accent-text); font-size: 0.88rem;">
+                {project.tagline}
+              </p>
+            </div>
+            <p>{project.description}</p>
+
+            <div class="tag-list">
+              {project.stack.map((tech) => (
+                <span class="badge badge-neutral">{tech}</span>
+              ))}
+            </div>
+
+            <div class="project-links">
+              <a href={`/projects/${project.slug}`}>Details &rarr;</a>
+              <a href={project.repoUrl} target="_blank" rel="noopener noreferrer">
+                GitHub &rarr;
+              </a>
+              {project.liveUrl && (
+                <a href={project.liveUrl} target="_blank" rel="noopener noreferrer">
+                  {project.liveLabel ?? 'Live'} &rarr;
+                </a>
+              )}
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="author">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <p class="section-kicker">The Author</p>
+          <h2 class="section-title">Who writes &amp; builds here</h2>
+        </div>
+        <a href="/about" class="section-link">More about fondasi.dev &rarr;</a>
+      </div>
+
+      <article class="author-card">
+        <div class="author-monogram" aria-hidden="true">{siteConfig.author.initials}</div>
+        <div class="author-body">
+          <h3>{siteConfig.author.name}</h3>
+          <p class="author-role">{siteConfig.author.role}</p>
+          <p>
+            I build fast, low-maintenance web systems and open-source foundations in Rust, Go, and Bun. My focus is stripping away layers that add latency, cost, and attack surface—leaving architectures that a solo builder, a small team, or an AI coding agent can ship safely.
+          </p>
+          <p>
+            Every guide on fondasi.dev comes from measuring and operating real production systems behind <code>fondasi-rust</code>, <code>fondasi</code>, <code>dulak</code>, and <code>slugpost</code>.
+          </p>
+          <div class="project-links" style="border-top: none; padding-top: 0.25rem;">
+            <a href={siteConfig.author.github} target="_blank" rel="noopener noreferrer">
+              GitHub (@maulanashalihin) &rarr;
+            </a>
+            <a href={siteConfig.author.slugpost} target="_blank" rel="noopener noreferrer">
+              slugpost.com &rarr;
+            </a>
+            <a href="/about">Engineering Philosophy &rarr;</a>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" id="collaborate" style="border-bottom: none;">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <p class="section-kicker">Work Together</p>
+          <h2 class="section-title">Shipped fast? Make sure it holds up.</h2>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <article class="card offer-card">
+          <span class="card-index">01 / 48-HOUR SECURITY AUDIT</span>
+          <h3>Pre-Launch Security &amp; Auth Review</h3>
+          <p>
+            Built quickly with AI or a lean team and about to open to real users? I inspect your auth, password hashing, CSRF, sessions, rate limits, SQL queries, and HTTP headers.
+          </p>
+          <div class="offer-outcome">
+            Deliverable: Prioritized fixes &amp; hardening PRs—not a generic checklist.
+          </div>
+        </article>
+
+        <article class="card offer-card">
+          <span class="card-index">02 / PERFORMANCE RESCUE</span>
+          <h3>Latency &amp; Infrastructure Diet</h3>
+          <p>
+            Slow pages, SQLite/DB bottlenecks, oversized JS bundles, or cloud bills growing faster than traffic. I profile the critical path and simplify the stack at the root.
+          </p>
+          <div class="offer-outcome">
+            Deliverable: Measurable p95 latency drop &amp; leaner deployment footprint.
+          </div>
+        </article>
+
+        <article class="card offer-card">
+          <span class="card-index">03 / CUSTOM SYSTEM BUILD</span>
+          <h3>Zero-to-Production Architecture</h3>
+          <p>
+            Need a high-speed web product, internal tool, or publishing platform engineered cleanly from day one? Built on proven Rust, Go, or Bun monoliths with full test coverage.
+          </p>
+          <div class="offer-outcome">
+            Deliverable: Tested, documented codebase ready for a single VPS or container.
+          </div>
+        </article>
+      </div>
+
+      <div class="offer-banner">
+        <div>
+          <h3>Direct engineering work—no agency layers.</h3>
+          <p>
+            Available for select audits, performance rescues, and focused product builds each month. Tell me what you are building and where the bottleneck is.
+          </p>
+        </div>
+        <div class="cta-row" style="margin-bottom: 0;">
+          <a href={mailtoHref} class="btn btn-primary">
+            Start a Conversation &rarr;
+          </a>
+          <a href={`mailto:${siteConfig.contact.email}`} class="btn btn-secondary mono">
+            {siteConfig.contact.email}
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

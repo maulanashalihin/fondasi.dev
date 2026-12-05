@@ -1,0 +1,119 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { projects } from '../../data/projects';
+
+export function getStaticPaths() {
+  return projects.map((project) => ({
+    params: { slug: project.slug },
+    props: { project },
+  }));
+}
+
+const { project } = Astro.props;
+const relatedGuides = (await getCollection('guides')).filter(
+  (g) => g.data.relatedProject === project.slug
+);
+---
+
+<BaseLayout
+  title={`${project.name} — fondasi.dev`}
+  description={project.description}
+>
+  <section class="page-hero">
+    <div class="container">
+      <a href="/projects" class="section-link">&larr; All Open-Source Tools</a>
+
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem; margin-top: 1.25rem;">
+        <span class="badge">{project.badge}</span>
+        <span class="badge badge-neutral">{project.license} License</span>
+      </div>
+
+      <h1 style="margin-top: 0.85rem;">{project.name}</h1>
+      <p style="color: var(--accent-text); font-size: 1.05rem; margin-bottom: 0.75rem;">
+        {project.tagline}
+      </p>
+      <p>{project.description}</p>
+
+      <div class="cta-row" style="margin-top: 1.75rem; margin-bottom: 0;">
+        <a href={project.repoUrl} target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+          View on GitHub &rarr;
+        </a>
+        {project.liveUrl && (
+          <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+            {project.liveLabel ?? 'Live Demo'} &rarr;
+          </a>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="prose" style="margin: 0; max-width: 780px;">
+        <h2>Overview</h2>
+        {project.overview.map((paragraph) => (
+          <p>{paragraph}</p>
+        ))}
+
+        <h2>Key Highlights</h2>
+        <ul>
+          {project.highlights.map((item) => (
+            <li>{item}</li>
+          ))}
+        </ul>
+
+        <h2>Architecture &amp; Stack</h2>
+      </div>
+
+      <div class="spec-list" style="max-width: 880px;">
+        {project.architecture.map((row) => (
+          <div class="spec-row">
+            <span class="spec-layer">{row.layer}</span>
+            <span class="spec-choice">{row.choice}</span>
+            <span class="spec-notes">{row.notes}</span>
+          </div>
+        ))}
+      </div>
+
+      <div class="prose" style="margin: 2.5rem 0 0; max-width: 780px;">
+        <h2>Security &amp; Operational Defaults</h2>
+        <ul>
+          {project.securityDefaults.map((item) => (
+            <li>{item}</li>
+          ))}
+        </ul>
+
+        <h2>Quick Start</h2>
+        <pre><code>{project.quickstart}</code></pre>
+      </div>
+    </div>
+  </section>
+
+  {relatedGuides.length > 0 && (
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="section-kicker">Related Reading</p>
+            <h2 class="section-title">Guides behind {project.name}</h2>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          {relatedGuides.map((guide) => (
+            <a href={`/guides/${guide.id}`} class="card">
+              <span class="badge">{guide.data.category}</span>
+              <h3>{guide.data.title}</h3>
+              <p>{guide.data.description}</p>
+              <div class="card-meta">
+                <span>{guide.data.publishedAt.toISOString().slice(0, 10)}</span>
+                <span>{guide.data.readingTime}</span>
+              </div>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+</BaseLayout>

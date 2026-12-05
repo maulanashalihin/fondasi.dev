@@ -1,0 +1,52 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { siteConfig } from '../data/site';
+
+const mailtoHref = `mailto:${siteConfig.contact.email}?subject=${encodeURIComponent(siteConfig.contact.subject)}`;
+---
+
+<BaseLayout
+  title="About — fondasi.dev"
+  description="Why fondasi.dev exists: sharing practical performance optimization, security engineering, and open-source foundations."
+>
+  <section class="page-hero">
+    <div class="container">
+      <p class="section-kicker">Philosophy</p>
+      <h1>About fondasi.dev</h1>
+      <p>
+        Created by Maulana Shalihin to document how fast, secure web software is designed—and to share the open-source foundations behind it.
+      </p>
+    </div>
+  </section>
+
+  <article class="article-wrap">
+    <div class="container">
+      <div class="prose">
+        <h2>Why this site exists</h2>
+        <p>
+          Writing code has never been faster. Between modern frameworks and AI coding agents, shipping a working prototype takes an afternoon. Yet the hardest parts of running software in production remain unchanged: keeping latency predictable, protecting user data, and maintaining the system a year later.
+        </p>
+        <p>
+          <strong>fondasi.dev</strong> exists to unpack the <em>why</em> and <em>how-to</em> behind those fundamentals—in plain language backed by real implementations.
+        </p>
+
+        <h2>Principles we optimize for</h2>
+        <ul>
+          <li><strong>Boring over clever:</strong> predictable codebases that humans and AI agents can read without reverse-engineering intent.</li>
+          <li><strong>Security as a baseline:</strong> argon2id, CSRF, rate limiting, and safe sessions wired before the first feature, never left as a post-launch checklist.</li>
+          <li><strong>Single-machine efficiency:</strong> SQLite in WAL mode, compiled binaries or single-runtime stacks, and minimal dependency trees before reaching for distributed complexity.</li>
+        </ul>
+
+        <h2>Work together</h2>
+        <p>
+          If you have an application that needs a security review before launch, a performance bottleneck that needs profiling, or a new system to architect cleanly from scratch, you can reach out directly at <a href={mailtoHref}>{siteConfig.contact.email}</a> or review the engagement formats on the <a href="/#collaborate">collaboration section</a>.
+        </p>
+
+        <h2>Elsewhere</h2>
+        <p>
+          Explore the repositories on <a href={siteConfig.author.github} target="_blank" rel="noopener noreferrer">GitHub</a>, try instant publishing on <a href={siteConfig.author.slugpost} target="_blank" rel="noopener noreferrer">slugpost.com</a>, or start reading the <a href="/guides">engineering guides</a>.
+        </p>
+      </div>
+    </div>
+  </article>
+</BaseLayout>
