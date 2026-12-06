@@ -205,7 +205,13 @@ setup_rust() {
   else
     busy "installing fondasi-new from maulanashalihin/fondasi-rust@$_ref (compiles once, takes a few minutes)"
   fi
-  cargo install --force --git "https://github.com/maulanashalihin/fondasi-rust" --rev "$_ref" fondasi-new
+  # NOTE: no --rev for the default branch — cargo resolves HEAD itself.
+  # (--rev <branch> can fail against cargo's cached git checkout.)
+  if [ "$_ref" = "main" ]; then
+    cargo install --force --git "https://github.com/maulanashalihin/fondasi-rust" fondasi-new
+  else
+    cargo install --force --git "https://github.com/maulanashalihin/fondasi-rust" --rev "$_ref" fondasi-new
+  fi
   ok "fondasi-new $(fondasi-new --version 2>/dev/null || echo installed)"
 }
 
