@@ -32,7 +32,14 @@ A second git worktree means a second `target/` dir and a full rebuild — on our
 
 ## Pain 3: shipping small binaries and Linux images is work
 
-Release binaries came out smaller with no config changes: **−24% on macOS, −7% on our Linux x86-64 production build**. Forge also promises zero-setup static musl targets and ~1 MB scratch Docker images from any host — the cross-compile story Rust developers have wanted for a decade. We cross-built our glibc production binary through the normal zig-linker flow with zero Forge-specific friction (one setup note: its pinned toolchain needed the `x86_64` std target installed by hand).
+Release binaries came out smaller with no config changes:
+
+| Binary | Cargo (LLVM) | Forge |
+|---|---|---|
+| macOS arm64 | 10 MB | 7.6 MB (**−24%**) |
+| Linux x86-64 (prod) | 8.6 MB | 8.0 MB (**−7%**) |
+
+Forge also promises zero-setup static musl targets and ~1 MB scratch Docker images from any host — the cross-compile story Rust developers have wanted for a decade. We cross-built our glibc production binary through the normal zig-linker flow with zero Forge-specific friction (one setup note: its pinned toolchain needed the `x86_64` std target installed by hand).
 
 ## Pain 4: half your toolchain is plugins
 
