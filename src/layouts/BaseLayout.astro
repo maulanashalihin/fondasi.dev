@@ -69,11 +69,14 @@ const path = Astro.url.pathname;
           <span>fondasi.dev</span>
         </a>
 
-        <nav class="nav" aria-label="Primary navigation">
+        <nav class="nav" id="primary-nav" aria-label="Primary navigation">
           <a href="/guides" aria-current={path.startsWith('/guides') ? 'page' : undefined}>Guides</a>
           <a href="/projects" aria-current={path.startsWith('/projects') ? 'page' : undefined}>Projects</a>
           <a href="/#collaborate">Work Together</a>
           <a href="/about" aria-current={path.startsWith('/about') ? 'page' : undefined}>About</a>
+        </nav>
+
+        <div class="header-actions">
           <button
             type="button"
             class="theme-toggle"
@@ -86,7 +89,19 @@ const path = Astro.url.pathname;
               <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
             </svg>
           </button>
-        </nav>
+          <button
+            type="button"
+            class="menu-toggle"
+            id="menu-toggle"
+            aria-expanded="false"
+            aria-controls="primary-nav"
+            aria-label="Toggle navigation menu"
+          >
+            <span aria-hidden="true"></span>
+            <span aria-hidden="true"></span>
+            <span aria-hidden="true"></span>
+          </button>
+        </div>
       </div>
     </header>
 
@@ -116,6 +131,36 @@ const path = Astro.url.pathname;
           const next = current === 'dark' ? 'light' : 'dark';
           document.documentElement.setAttribute('data-theme', next);
           localStorage.setItem('fondasi-theme', next);
+        });
+      })();
+    </script>
+    <script is:inline>
+      (() => {
+        const header = document.querySelector('.site-header');
+        const btn = document.getElementById('menu-toggle');
+        const nav = document.getElementById('primary-nav');
+        if (!header || !btn || !nav) return;
+        const setOpen = (open) => {
+          header.classList.toggle('nav-open', open);
+          btn.setAttribute('aria-expanded', String(open));
+          btn.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
+        };
+        btn.addEventListener('click', () => {
+          setOpen(!header.classList.contains('nav-open'));
+        });
+        nav.addEventListener('click', (e) => {
+          if (e.target.closest('a')) setOpen(false);
+        });
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            setOpen(false);
+            btn.blur();
+          }
+        });
+        // Reset state when resizing back to desktop so nav never stays hidden.
+        const mq = window.matchMedia('(min-width: 761px)');
+        mq.addEventListener?.('change', (e) => {
+          if (e.matches) setOpen(false);
         });
       })();
     </script>
