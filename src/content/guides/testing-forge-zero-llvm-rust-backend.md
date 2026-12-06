@@ -10,7 +10,9 @@ relatedProject: "fondasi-rust"
 
 Every Rust developer knows the pains by heart: CI builds that burn minutes and money, a `target/` directory eating gigabytes per checkout, cross-compiling to Linux musl as a weekend project, and a toolbox of plugins (`cargo-watch`, `nextest`, `bloat`, `audit`…) to install and maintain. [Forge](https://forge.prismsdk.dev/) claims to fix all of it with one binary: a from-scratch Rust codegen backend with zero LLVM, a content-addressed build store, and the side tools built in. Same `Cargo.toml`, same `Cargo.lock`, same commands — `forge build --release` where you used to type `cargo`.
 
-We benchmarked every claim on `fondasi-rust`, then deployed the Forge-built binary to production. Here is the pain-by-pain report, with all the data.
+We benchmarked every claim on [`fondasi-rust`](/projects/fondasi-rust), then deployed the Forge-built binary to production. Here is the pain-by-pain report, with all the data.
+
+> **The test bed.** All numbers below come from one real project: `fondasi-rust` — an Axum + SQLite + Askama/HTMX web app (~200 dependency units, release profile) — built with stock `cargo` and with `forge` on the same Apple M4 machine, same repo, same flags. No micro-benchmarks, no cherry-picked crates.
 
 ## Pain 1: builds are slow and burn CI money
 
