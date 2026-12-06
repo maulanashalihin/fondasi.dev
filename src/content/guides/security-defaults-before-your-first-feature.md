@@ -47,4 +47,4 @@ Pair those with a strict `Content-Security-Policy` tuned to your asset strategy.
 
 ## Why clarity beats magic
 
-Whether you inspect `rate-limit.ts` in `dulak` or the Axum/Chi middleware in `fondasi`, every security boundary is plain code you can read in five minutes. When something goes wrong, you never have to guess which magic dependency swallowed the header.
+Whether you inspect `rate-limit.ts` in `dulak` or the Axum/Chi middleware in `fondasi-go` / `fondasi-rust`, every security boundary is plain code you can read in five minutes. When something goes wrong, you never have to guess which magic dependency swallowed the header.

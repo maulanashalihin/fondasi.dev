@@ -101,7 +101,10 @@ const guides = (await getCollection('guides')).sort(
         {projects.map((project) => (
           <article class="card">
             <div>
-              <h3>{project.name}</h3>
+              <a href={`/projects/${project.slug}`} class="project-title">
+                <img src={project.logo} alt={`${project.name} logo`} width="28" height="28" loading="lazy" />
+                <h3>{project.name}</h3>
+              </a>
               <p style="margin-top: 0.25rem; color: var(--accent-text); font-size: 0.88rem;">
                 {project.tagline}
               </p>
@@ -150,7 +153,7 @@ const guides = (await getCollection('guides')).sort(
             I build fast, low-maintenance web systems and open-source foundations in Rust, Go, and Bun. My focus is stripping away layers that add latency, cost, and attack surface—leaving architectures that a solo builder, a small team, or an AI coding agent can ship safely.
           </p>
           <p>
-            Every guide on fondasi.dev comes from measuring and operating real production systems behind <code>fondasi-rust</code>, <code>fondasi</code>, <code>dulak</code>, and <code>slugpost</code>.
+            Every guide on fondasi.dev comes from measuring and operating real production systems behind <code>fondasi-rust</code>, <code>fondasi-go</code>, <code>dulak</code>, and <code>slugpost</code>.
           </p>
           <div class="project-links" style="border-top: none; padding-top: 0.25rem;">
             <a href={siteConfig.author.github} target="_blank" rel="noopener noreferrer">
@@ -211,20 +214,36 @@ const guides = (await getCollection('guides')).sort(
       </div>
 
       <div class="offer-banner">
-        <div>
-          <h3>Direct engineering work—no agency layers.</h3>
+        <div class="offer-banner-main">
+          <p class="section-kicker">Limited slots each month</p>
+          <h3>Tell me where it hurts.</h3>
           <p>
-            Available for select audits, performance rescues, and focused product builds each month. Tell me what you are building and where the bottleneck is.
+            Security audit, performance rescue, or a product build that needs to hold up —
+            describe the bottleneck and you'll hear back directly from the engineer, not a sales rep.
+          </p>
+          <div class="cta-row" style="margin-bottom: 0;">
+            <a href="/contact" class="btn btn-primary">
+              Start a Conversation &rarr;
+            </a>
+          </div>
+          <p class="offer-mailto">
+            Prefer your own mail app? <a href={mailtoHref}>{siteConfig.contact.email}</a>
           </p>
         </div>
-        <div class="cta-row" style="margin-bottom: 0;">
-          <a href={mailtoHref} class="btn btn-primary">
-            Start a Conversation &rarr;
-          </a>
-          <a href={`mailto:${siteConfig.contact.email}`} class="btn btn-secondary mono">
-            {siteConfig.contact.email}
-          </a>
-        </div>
+        <ol class="offer-steps">
+          <li>
+            <strong>You describe the bottleneck</strong>
+            <span>Auth, latency, infra bill, or a build that must survive real users.</span>
+          </li>
+          <li>
+            <strong>I inspect the system</strong>
+            <span>Code, queries, headers, and the critical path — measured, not guessed.</span>
+          </li>
+          <li>
+            <strong>You get fixes, not a deck</strong>
+            <span>Prioritized findings as actionable PRs with before/after numbers.</span>
+          </li>
+        </ol>
       </div>
     </div>
   </section>

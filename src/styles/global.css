@@ -404,6 +404,32 @@ a.card:hover {
   color: var(--accent-text);
 }
 
+.project-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+a.project-title:hover h3,
+a.project-title:hover {
+  color: var(--accent-text);
+}
+
+.project-title img {
+  border-radius: 7px;
+  flex-shrink: 0;
+}
+
+.project-title-lg {
+  font-size: 2rem;
+}
+
+.project-title-lg img {
+  border-radius: 9px;
+}
+
 /* Page headers & Prose */
 .page-hero {
   padding: 4rem 0 2.75rem;
@@ -621,7 +647,7 @@ a.card:hover {
 
 .offer-banner {
   margin-top: 2rem;
-  padding: 1.75rem 2rem;
+  padding: 2rem;
   border-radius: var(--radius);
   border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border));
   background: linear-gradient(
@@ -629,17 +655,20 @@ a.card:hover {
     color-mix(in srgb, var(--accent) 8%, var(--bg-elevated)) 0%,
     var(--bg-elevated) 65%
   );
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 1.5rem 2.5rem;
   align-items: center;
-  justify-content: space-between;
-  gap: 1.25rem 2rem;
 }
 
 .offer-banner h3 {
   margin: 0 0 0.35rem;
-  font-size: 1.2rem;
-  letter-spacing: -0.015em;
+  font-size: 1.4rem;
+  letter-spacing: -0.02em;
+}
+
+.offer-banner-main .section-kicker {
+  margin-bottom: 0.5rem;
 }
 
 .offer-banner p {
@@ -647,6 +676,61 @@ a.card:hover {
   color: var(--text-muted);
   font-size: 0.94rem;
   max-width: 58ch;
+}
+
+.offer-banner .cta-row {
+  margin-top: 1.25rem;
+}
+
+.offer-mailto {
+  margin-top: 0.75rem !important;
+  font-size: 0.82rem !important;
+  color: var(--text-dim) !important;
+}
+
+.offer-mailto a {
+  color: var(--accent-text);
+  font-family: var(--font-mono);
+}
+
+.offer-steps {
+  margin: 0;
+  padding: 1.25rem 1.25rem 1.25rem 2.75rem;
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  list-style: none;
+  counter-reset: step;
+}
+
+.offer-steps li {
+  position: relative;
+  counter-increment: step;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.offer-steps li::before {
+  content: '0' counter(step);
+  position: absolute;
+  left: -2rem;
+  top: 0.1rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--accent-text);
+}
+
+.offer-steps strong {
+  font-size: 0.92rem;
+  letter-spacing: -0.01em;
+}
+
+.offer-steps span {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  line-height: 1.55;
 }
 
 .offer-card {
@@ -663,6 +747,17 @@ a.card:hover {
   color: var(--text-dim);
 }
 
+@media (max-width: 900px) {
+  .offer-banner {
+    grid-template-columns: 1fr;
+  }
+  .offer-steps {
+    border-left: none;
+    border-top: 1px solid var(--border);
+    padding: 1.25rem 0 0 2rem;
+  }
+}
+
 @media (max-width: 640px) {
   .author-card {
     grid-template-columns: 1fr;
@@ -670,11 +765,105 @@ a.card:hover {
   }
   .offer-banner {
     padding: 1.5rem;
+    grid-template-columns: 1fr;
+  }
+  .offer-steps {
+    border-left: none;
+    border-top: 1px solid var(--border);
+    padding: 1.25rem 0 0 2rem;
   }
 }
 
-.prose code {
+/* Contact form */
+.contact-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.contact-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.75rem;
+}
+
+.contact-side {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.field label {
   font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  letter-spacing: 0.02em;
+}
+
+.field input,
+.field select,
+.field textarea {
+  font-family: var(--font-sans);
+  font-size: 0.94rem;
+  color: var(--text);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.65rem 0.8rem;
+  width: 100%;
+}
+
+.field textarea {
+  resize: vertical;
+  min-height: 9rem;
+  line-height: 1.6;
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent);
+}
+
+.field input::placeholder,
+.field textarea::placeholder {
+  color: var(--text-dim);
+}
+
+.honeypot {
+  position: absolute;
+  left: -9999px;
+  opacity: 0;
+  height: 0;
+  width: 0;
+}
+
+.contact-form .btn {
+  align-self: flex-start;
+}
+
+.offer-steps-plain {
+  border-left: none;
+  padding: 0.75rem 0 0 2rem;
+}
+
+@media (max-width: 900px) {
+  .contact-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.prose code {  font-family: var(--font-mono);
   font-size: 0.88em;
 }
 

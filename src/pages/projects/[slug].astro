@@ -29,7 +29,10 @@ const relatedGuides = (await getCollection('guides')).filter(
         <span class="badge badge-neutral">{project.license} License</span>
       </div>
 
-      <h1 style="margin-top: 0.85rem;">{project.name}</h1>
+      <h1 style="margin-top: 0.85rem;" class="project-title project-title-lg">
+        <img src={project.logo} alt={`${project.name} logo`} width="40" height="40" />
+        {project.name}
+      </h1>
       <p style="color: var(--accent-text); font-size: 1.05rem; margin-bottom: 0.75rem;">
         {project.tagline}
       </p>

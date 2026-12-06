@@ -1,0 +1,116 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { siteConfig } from '../data/site';
+
+const formEndpoint = `https://formsubmit.co/${siteConfig.contact.email}`;
+const nextUrl = new URL('/contact/success/', Astro.site ?? 'https://fondasi.dev').toString();
+---
+
+<BaseLayout
+  title="Contact — fondasi.dev"
+  description="Tell me what you are building and where the bottleneck is. Security audits, performance rescues, and focused product builds."
+>
+  <section class="page-hero">
+    <div class="container">
+      <p class="section-kicker">Work Together</p>
+      <h1>Tell me where it hurts.</h1>
+      <p>
+        Security audit, performance rescue, or a product build that needs to hold up —
+        describe the bottleneck and you'll hear back directly from the engineer, not a sales rep.
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container contact-grid">
+      <form id="contact-form" class="card contact-form" action={formEndpoint} method="POST">
+        <input type="hidden" name="_subject" value="New inquiry — fondasi.dev contact form" />
+        <input type="hidden" name="_template" value="table" />
+        <input type="hidden" name="_next" value={nextUrl} />
+        <input
+          type="text"
+          name="_honey"
+          class="honeypot"
+          tabindex="-1"
+          autocomplete="off"
+          aria-hidden="true"
+        />
+
+        <div class="field">
+          <label for="cf-name">Your name</label>
+          <input id="cf-name" name="name" type="text" required autocomplete="name" placeholder="Jane Doe" />
+        </div>
+
+        <div class="field">
+          <label for="cf-email">Email</label>
+          <input
+            id="cf-email"
+            name="email"
+            type="email"
+            required
+            autocomplete="email"
+            placeholder="jane@company.com"
+          />
+        </div>
+
+        <div class="field">
+          <label for="cf-need">I need help with</label>
+          <select id="cf-need" name="need">
+            <option value="security-audit">Security &amp; auth audit</option>
+            <option value="performance-rescue">Performance rescue</option>
+            <option value="product-build">Focused product build</option>
+            <option value="other">Something else</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="cf-message">Where does it hurt?</label>
+          <textarea
+            id="cf-message"
+            name="message"
+            rows="6"
+            required
+            minlength="20"
+            placeholder="What are you building, who uses it, and where is the bottleneck? Links, stack, and deadlines help."
+          ></textarea>
+        </div>
+
+        <button class="btn btn-primary" type="submit">
+          Send Message &rarr;
+        </button>
+      </form>
+
+      <aside class="contact-side">
+        <div class="card">
+          <span class="card-index">01 / WHAT HAPPENS NEXT</span>
+          <ol class="offer-steps offer-steps-plain">
+            <li>
+              <strong>You describe the bottleneck</strong>
+              <span>Auth, latency, infra bill, or a build that must survive real users.</span>
+            </li>
+            <li>
+              <strong>I inspect the system</strong>
+              <span>Code, queries, headers, and the critical path — measured, not guessed.</span>
+            </li>
+            <li>
+              <strong>You get fixes, not a deck</strong>
+              <span>Prioritized findings as actionable PRs with before/after numbers.</span>
+            </li>
+          </ol>
+        </div>
+
+        <div class="card">
+          <span class="card-index">02 / PREFER EMAIL?</span>
+          <h3>Write directly</h3>
+          <p>
+            No forms, no tracking — just email me and include what you're building
+            and where it hurts.
+          </p>
+          <div class="project-links" style="border-top: none; padding-top: 0.25rem;">
+            <a href={`mailto:${siteConfig.contact.email}`}>{siteConfig.contact.email} &rarr;</a>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>

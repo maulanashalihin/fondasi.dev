@@ -5,4 +5,7 @@ import { defineConfig } from 'astro/config';
 export default defineConfig({
   site: 'https://fondasi.dev',
   compressHTML: true,
+  redirects: {
+    '/projects/fondasi': '/projects/fondasi-go',
+  },
 });

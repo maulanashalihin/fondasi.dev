@@ -5,7 +5,7 @@ category: "performance"
 publishedAt: "2026-12-03"
 readingTime: "5 min read"
 featured: true
-relatedProject: "fondasi"
+relatedProject: "fondasi-go"
 ---
 
 Most web performance bottlenecks are self-inflicted. Before an application serves a thousand daily users, it already sits behind a separate API gateway, an ORM, a managed database over TCP, a Redis cluster, and three build pipelines.
@@ -44,7 +44,7 @@ Two rules keep SQLite trouble-free:
 
 ## Operational simplicity is a performance feature
 
-When your entire application is one compiled binary (`fondasi`, `fondasi-rust`) or one Bun process (`dulak`) plus one `.db` file:
+When your entire application is one compiled binary (`fondasi-go`, `fondasi-rust`) or one Bun process (`dulak`) plus one `.db` file:
 
 - **Deploys are atomic swaps** (measured around ~0.27s on a single VPS with zero server-side toolchain).
 - **Backups are copying one consistent snapshot**, not coordinating multi-service dumps.

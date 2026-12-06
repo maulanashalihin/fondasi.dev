@@ -7,6 +7,7 @@ export interface ArchitectureLayer {
 export interface ProjectItem {
   slug: string;
   name: string;
+  logo: string;
   badge: string;
   license: string;
   tagline: string;
@@ -26,13 +27,14 @@ export const projects: ProjectItem[] = [
   {
     slug: 'fondasi-rust',
     name: 'fondasi-rust',
+    logo: '/logos/fondasi-rust.svg',
     badge: 'Rust Monolith',
     license: 'MIT',
     tagline: 'Single-binary Rust monolith with security wired upfront',
     description:
       'Axum + bundled SQLite + Askama templates + HTMX. Auth, CSRF on every form, rate-limited endpoints, HttpOnly sessions, and compile-checked HTML in one compact binary.',
     overview: [
-      'fondasi-rust is the Rust port of fondasi. Instead of leaving authentication, CSRF, rate limiting, and tests as post-scaffold TODOs, it builds those guardrails into a single compiled binary and a single SQLite file.',
+      'fondasi-rust is the Rust port of fondasi-go. Instead of leaving authentication, CSRF, rate limiting, and tests as post-scaffold TODOs, it builds those guardrails into a single compiled binary and a single SQLite file.',
       'Templates (Askama) are compile-checked so renaming a field or breaking a route fails at build time rather than in front of users, while AGENTS.md encodes repository conventions so AI coding agents can extend and deploy safely.',
     ],
     stack: ['Rust', 'Axum 0.8', 'SQLite', 'Askama', 'HTMX', 'Argon2id'],
@@ -59,15 +61,16 @@ cd my-app && just dev   # http://localhost:8081`,
     repoUrl: 'https://github.com/maulanashalihin/fondasi-rust',
   },
   {
-    slug: 'fondasi',
-    name: 'fondasi',
+    slug: 'fondasi-go',
+    name: 'fondasi-go',
+    logo: '/logos/fondasi-go.svg',
     badge: 'Go Monolith',
     license: 'MIT',
-    tagline: 'Go edition — one binary, one SQLite file, 0.27s swap deploys',
+    tagline: 'From idea to production on the fastest dev loop',
     description:
       'Go + chi + pure-Go SQLite (no CGO) + templ + sqlc + Argon2id. Designed for predictable operations on a single VPS with hash-verified uploads and instant rollbacks.',
     overview: [
-      'fondasi pairs fast Go compilation and iteration loops with the exact same security and single-file operational model as fondasi-rust. A $6 VPS runs it comfortably, and backups are copying one SQLite file.',
+      'fondasi-go pairs fast Go compilation and iteration loops with the exact same security and single-file operational model as fondasi-rust. A $6 VPS runs it comfortably, and backups are copying one SQLite file.',
       'Because SQLite uses pure-Go modernc.org/sqlite (no CGO), cross-compiling from macOS or Windows to a Linux VPS requires zero C toolchain setup.',
     ],
     stack: ['Go', 'chi', 'SQLite (modernc)', 'templ', 'sqlc', 'Argon2id'],
@@ -97,6 +100,7 @@ cd my-app && make dev   # http://localhost:8080`,
   {
     slug: 'dulak',
     name: 'dulak',
+    logo: '/logos/dulak.svg',
     badge: 'Bun Full-Stack',
     license: 'MIT',
     tagline: 'Deliberately boring full-stack TypeScript on Bun',
@@ -133,6 +137,7 @@ cd my-app && bun run dev   # http://localhost:4000`,
   {
     slug: 'slugpost',
     name: 'slugpost',
+    logo: '/logos/slugpost.png',
     badge: 'Publishing Engine',
     license: 'GPL-2.0',
     tagline: 'Instant publishing without signup friction',

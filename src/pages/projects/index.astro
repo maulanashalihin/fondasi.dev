@@ -28,7 +28,10 @@ import { projects } from '../../data/projects';
 
           <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.75rem;">
             <h2 style="margin: 0; font-size: 1.5rem; letter-spacing: -0.02em;">
-              <a href={`/projects/${project.slug}`}>{project.name}</a>
+              <a href={`/projects/${project.slug}`} class="project-title">
+                <img src={project.logo} alt={`${project.name} logo`} width="32" height="32" loading="lazy" />
+                {project.name}
+              </a>
             </h2>
             <span style="color: var(--accent-text); font-size: 0.9rem;">{project.tagline}</span>
           </div>
