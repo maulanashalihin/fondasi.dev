@@ -730,6 +730,15 @@ a.project-title:hover {
   letter-spacing: 0.04em;
 }
 
+.author-photo {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-subtle);
+}
+
 .author-body h3 {
   margin: 0 0 0.25rem;
   font-size: 1.3rem;

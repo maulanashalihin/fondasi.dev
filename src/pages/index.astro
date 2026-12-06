@@ -145,7 +145,14 @@ const guides = (await getCollection('guides')).sort(
       </div>
 
       <article class="author-card">
-        <div class="author-monogram" aria-hidden="true">{siteConfig.author.initials}</div>
+        <img
+          src="/foto-profile-gray.jpeg"
+          alt={siteConfig.author.name}
+          class="author-photo"
+          width="64"
+          height="64"
+          loading="lazy"
+        />
         <div class="author-body">
           <h3>{siteConfig.author.name}</h3>
           <p class="author-role">{siteConfig.author.role}</p>
