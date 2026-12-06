@@ -69,6 +69,8 @@ export const projects: ProjectItem[] = [
       'Verify anytime with fondasi doctor · update the CLI with fondasi self-update.',
     ],
     repoUrl: 'https://github.com/maulanashalihin/fondasi-rust',
+    liveUrl: 'https://demo-rust.fondasi.dev',
+    liveLabel: 'Live Demo',
   },
   {
     slug: 'fondasi-go',
@@ -112,7 +114,7 @@ export const projects: ProjectItem[] = [
       'Verify anytime with fondasi doctor · update the CLI with fondasi self-update.',
     ],
     repoUrl: 'https://github.com/maulanashalihin/fondasi',
-    liveUrl: 'https://fondasi.drip.id',
+    liveUrl: 'https://demo-go.fondasi.dev',
     liveLabel: 'Live Demo',
   },
   {
