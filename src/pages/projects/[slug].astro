@@ -89,7 +89,27 @@ const relatedGuides = (await getCollection('guides')).filter(
         </ul>
 
         <h2>Quick Start</h2>
+        {project.quickstartInstall ? (
+          <>
+            <p>Install the fondasi CLI — on macOS and Linux:</p>
+            <pre><code>{project.quickstartInstall}</code></pre>
+            {project.quickstartInstallWindows && (
+              <>
+                <p>On Windows, run this command in PowerShell instead:</p>
+                <pre><code>{project.quickstartInstallWindows}</code></pre>
+              </>
+            )}
+            <p>Then scaffold your app — the rest is the same everywhere:</p>
+          </>
+        ) : null}
         <pre><code>{project.quickstart}</code></pre>
+        {project.quickstartNotes && (
+          <ul style="color: var(--text-muted); font-size: 0.9rem; margin-top: 0.75rem; padding-left: 1.35rem;">
+            {project.quickstartNotes.map((note) => (
+              <li style="margin-bottom: 0.25rem;">{note}</li>
+            ))}
+          </ul>
+        )}
       </div>
     </div>
   </section>

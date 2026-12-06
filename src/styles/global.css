@@ -580,6 +580,7 @@ a.project-title:hover {
 }
 
 .prose pre {
+  position: relative;
   margin: 1.5rem 0;
   padding: 1.1rem 1.25rem;
   border-radius: 8px;
@@ -592,6 +593,70 @@ a.project-title:hover {
   line-height: 1.6;
   scrollbar-width: thin;
   scrollbar-color: var(--border-strong) transparent;
+}
+
+/* Shiki wraps each source line in .line when highlighting is on —
+   use it for Laravel-docs-style gutter numbers. Plain <pre><code>
+   blocks (project quickstarts) are unaffected. */
+.prose pre code .line {
+  display: block;
+  counter-increment: code-line;
+}
+
+.prose pre code .line::before {
+  content: counter(code-line);
+  display: inline-block;
+  width: 2ch;
+  margin-right: 1.25rem;
+  text-align: right;
+  color: var(--text-dim);
+  opacity: 0.55;
+  user-select: none;
+}
+
+.prose pre {
+  counter-reset: code-line;
+}
+
+/* Copy button injected by the inline script in BaseLayout. */
+.prose pre .copy-btn {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  color: var(--text-muted);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.prose pre:hover .copy-btn,
+.prose pre:focus-within .copy-btn {
+  opacity: 1;
+}
+
+.prose pre .copy-btn:hover {
+  color: var(--text);
+  border-color: var(--text-muted);
+}
+
+.prose pre .copy-btn.copied {
+  color: var(--accent-text);
+  border-color: var(--accent);
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .prose pre .copy-btn {
+    opacity: 1;
+  }
 }
 
 /* Project detail specs */

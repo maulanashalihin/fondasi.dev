@@ -119,5 +119,46 @@ const path = Astro.url.pathname;
         });
       })();
     </script>
+    <script is:inline>
+      (() => {
+        // Copy button for every code block (Laravel-docs style).
+        const ICON_COPY =
+          '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5v-2a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2"/></svg>';
+        const ICON_DONE =
+          '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5"/></svg>';
+        document.querySelectorAll('.prose pre').forEach((pre) => {
+          const code = pre.querySelector('code');
+          if (!code) return;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'copy-btn';
+          btn.setAttribute('aria-label', 'Copy code to clipboard');
+          btn.title = 'Copy';
+          btn.innerHTML = ICON_COPY;
+          btn.addEventListener('click', async () => {
+            try {
+              await navigator.clipboard.writeText(code.innerText);
+            } catch {
+              const range = document.createRange();
+              range.selectNodeContents(code);
+              const sel = getSelection();
+              if (sel) {
+                sel.removeAllRanges();
+                sel.addRange(range);
+                document.execCommand('copy');
+                sel.removeAllRanges();
+              }
+            }
+            btn.classList.add('copied');
+            btn.innerHTML = ICON_DONE;
+            setTimeout(() => {
+              btn.classList.remove('copied');
+              btn.innerHTML = ICON_COPY;
+            }, 1600);
+          });
+          pre.appendChild(btn);
+        });
+      })();
+    </script>
   </body>
 </html>

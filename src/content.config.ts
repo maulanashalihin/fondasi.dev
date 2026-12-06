@@ -7,7 +7,7 @@ const guides = defineCollection({
   schema: z.object({
     title: z.string(),
     description: z.string(),
-    category: z.enum(['performance', 'security', 'architecture']),
+    category: z.enum(['performance', 'security', 'architecture', 'getting-started']),
     publishedAt: z.coerce.date(),
     readingTime: z.string(),
     featured: z.boolean().default(false),

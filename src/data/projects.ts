@@ -18,6 +18,9 @@ export interface ProjectItem {
   architecture: ArchitectureLayer[];
   securityDefaults: string[];
   quickstart: string;
+  quickstartNotes?: string[];
+  quickstartInstall?: string;
+  quickstartInstallWindows?: string;
   repoUrl: string;
   liveUrl?: string;
   liveLabel?: string;
@@ -55,10 +58,16 @@ export const projects: ProjectItem[] = [
       'HttpOnly, SameSite sessions backed by SQLite, with Secure enforced in production behind TLS.',
       'Per-IP rate limiting on auth routes and baseline CSP, nosniff, framing, and referrer headers.',
     ],
-    quickstart: `curl -fsSL https://fondasi.dev/install.sh | sh -s -- --rust
-fondasi new rust my-app
+    quickstartInstall: `curl -fsSL https://fondasi.dev/install.sh | sh -s -- --rust`,
+    quickstartInstallWindows: `powershell -ExecutionPolicy Bypass -c "irm https://fondasi.dev/install.ps1 | iex"`,
+    quickstart: `fondasi new rust my-app
 # open my-app in your AI agent and say "run the dev server"
 # or run it yourself: cd my-app && just dev   # http://localhost:8081`,
+    quickstartNotes: [
+      'Installer covers Rust stable, just, and fondasi-new — needs curl + git.',
+      'Windows: paste install.ps1 in PowerShell (native install, no WSL needed).',
+      'Verify anytime with fondasi doctor · update the CLI with fondasi self-update.',
+    ],
     repoUrl: 'https://github.com/maulanashalihin/fondasi-rust',
   },
   {
@@ -92,10 +101,16 @@ fondasi new rust my-app
       'HttpOnly, SameSite session cookies stored in SQLite with remember-me TTL.',
       'Strict CSP blocking inline script tags and onclick attributes, plus nosniff and framing headers.',
     ],
-    quickstart: `curl -fsSL https://fondasi.dev/install.sh | sh -s -- --go
-fondasi new go my-app
+    quickstartInstall: `curl -fsSL https://fondasi.dev/install.sh | sh -s -- --go`,
+    quickstartInstallWindows: `powershell -ExecutionPolicy Bypass -c "irm https://fondasi.dev/install.ps1 | iex"`,
+    quickstart: `fondasi new go my-app
 # open my-app in your AI agent and say "run the dev server"
 # or run it yourself: cd my-app && make dev   # http://localhost:8080`,
+    quickstartNotes: [
+      'Installer covers the Go toolchain, make check, and the fondasi helper — needs curl + git + tar.',
+      'Windows: paste install.ps1 in PowerShell (native install, no WSL needed).',
+      'Verify anytime with fondasi doctor · update the CLI with fondasi self-update.',
+    ],
     repoUrl: 'https://github.com/maulanashalihin/fondasi',
     liveUrl: 'https://fondasi.drip.id',
     liveLabel: 'Live Demo',
