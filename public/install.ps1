@@ -6,10 +6,10 @@
 # Environment:
 #   $env:FONDASI_VERSION  CLI version to install, e.g. 0.1.0 (default: latest cli-v*)
 #   $env:FONDASI_SETUP    extra args for `fondasi setup` (default: --all), e.g. "--rust"
-#   $env:FONDASI_REPO     repository (default maulanashalihin/fondasi.dev)
+#   $env:FONDASI_REPO     repository (default maulanashalihin/fondasi-cli)
 $ErrorActionPreference = 'Stop'
 
-$Repo = if ($env:FONDASI_REPO) { $env:FONDASI_REPO } else { 'maulanashalihin/fondasi.dev' }
+$Repo = if ($env:FONDASI_REPO) { $env:FONDASI_REPO } else { 'maulanashalihin/fondasi-cli' }
 $Version = if ($env:FONDASI_VERSION) { $env:FONDASI_VERSION } else { 'latest' }
 $SetupArgs = if ($env:FONDASI_SETUP) { $env:FONDASI_SETUP } else { '--all' }
 

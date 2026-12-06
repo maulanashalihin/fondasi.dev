@@ -17,7 +17,7 @@
 #   powershell -ExecutionPolicy Bypass -c "irm https://fondasi.dev/install.ps1 | iex"
 set -eu
 
-REPO="${FONDASI_REPO:-maulanashalihin/fondasi.dev}"
+REPO="${FONDASI_REPO:-maulanashalihin/fondasi-cli}"
 VERSION="${FONDASI_VERSION:-latest}"
 
 say() { printf 'fondasi-install: %s\n' "$*" >&2; }
