@@ -364,6 +364,7 @@ a.card:hover {
 .badge {
   display: inline-flex;
   align-items: center;
+  align-self: flex-start;
   padding: 0.2rem 0.55rem;
   border-radius: 6px;
   font-family: var(--font-mono);
