@@ -57,7 +57,8 @@ export const projects: ProjectItem[] = [
     ],
     quickstart: `curl -fsSL https://fondasi.dev/install.sh | sh -s -- --rust
 fondasi new rust my-app
-cd my-app && just dev   # http://localhost:8081`,
+# open my-app in your AI agent and say "run the dev server"
+# or run it yourself: cd my-app && just dev   # http://localhost:8081`,
     repoUrl: 'https://github.com/maulanashalihin/fondasi-rust',
   },
   {
@@ -93,7 +94,8 @@ cd my-app && just dev   # http://localhost:8081`,
     ],
     quickstart: `curl -fsSL https://fondasi.dev/install.sh | sh -s -- --go
 fondasi new go my-app
-cd my-app && make dev   # http://localhost:8080`,
+# open my-app in your AI agent and say "run the dev server"
+# or run it yourself: cd my-app && make dev   # http://localhost:8080`,
     repoUrl: 'https://github.com/maulanashalihin/fondasi',
     liveUrl: 'https://fondasi.drip.id',
     liveLabel: 'Live Demo',
