@@ -23,8 +23,16 @@ STACK="all"
 DRY_RUN=0
 FONDASI_VERSION="0.1.0"
 
-say() { printf 'fondasi: %s\n' "$*" >&2; }
-die() { say "error: $*"; exit 1; }
+if [ -t 2 ] && [ -z "${NO_COLOR:-}" ] && [ "${TERM:-}" != "dumb" ]; then
+  _ESC=$(printf '\033')
+  _BOLD="$_ESC[1m" _DIM="$_ESC[2m" _RED="$_ESC[31m" _GREEN="$_ESC[32m"
+  _YELLOW="$_ESC[33m" _CYAN="$_ESC[36m" _RESET="$_ESC[0m"
+else
+  _BOLD="" _DIM="" _RED="" _GREEN="" _YELLOW="" _CYAN="" _RESET=""
+fi
+
+say() { printf '%s%s%s %s\n' "$_GREEN" "fondasi:" "$_RESET" "$*" >&2; }
+die() { printf '%s%s%s %serror:%s %s\n' "$_GREEN" "fondasi:" "$_RESET" "$_RED" "$_RESET" "$*" >&2; exit 1; }
 
 usage() {
   cat <<'USAGE'
@@ -76,10 +84,20 @@ GO_MIN="1.26"
 RUST_MIN="1.85"
 FONDASI_VERSION="0.1.0"
 
-say() { printf 'fondasi: %s\n' "$*" >&2; }
-ok() { printf 'fondasi:   [ok] %s\n' "$*" >&2; }
-busy() { printf 'fondasi:   [..] %s\n' "$*" >&2; }
-die() { say "error: $*"; exit 1; }
+if [ -t 2 ] && [ -z "${NO_COLOR:-}" ] && [ "${TERM:-}" != "dumb" ]; then
+  _ESC=$(printf '\033')
+  _BOLD="$_ESC[1m" _DIM="$_ESC[2m" _RED="$_ESC[31m" _GREEN="$_ESC[32m"
+  _YELLOW="$_ESC[33m" _CYAN="$_ESC[36m" _RESET="$_ESC[0m"
+else
+  _BOLD="" _DIM="" _RED="" _GREEN="" _YELLOW="" _CYAN="" _RESET=""
+fi
+
+say() { printf '%s%s%s %s\n' "$_GREEN" "fondasi:" "$_RESET" "$*" >&2; }
+ok() { printf '%s%s%s   %s[ok]%s %s\n' "$_GREEN" "fondasi:" "$_RESET" "$_GREEN" "$_RESET" "$*" >&2; }
+busy() { printf '%s%s%s   %s[..]%s %s\n' "$_GREEN" "fondasi:" "$_RESET" "$_YELLOW" "$_RESET" "$*" >&2; }
+miss() { printf '%s%s%s   %s[MISS]%s %s\n' "$_GREEN" "fondasi:" "$_RESET" "$_RED" "$_RESET" "$*" >&2; }
+skip() { printf '%s%s%s   %s[--]%s %s\n' "$_GREEN" "fondasi:" "$_RESET" "$_DIM" "$_RESET" "$*" >&2; }
+die() { printf '%s%s%s %serror:%s %s\n' "$_GREEN" "fondasi:" "$_RESET" "$_RED" "$_RESET" "$*" >&2; exit 1; }
 
 usage() {
   cat <<'USAGE'
@@ -208,7 +226,7 @@ cmd_setup() {
     exit 0
   fi
   command -v git >/dev/null 2>&1 || die "git is required (https://git-scm.com/downloads)"
-  say "setting up: $_stack stack(s)"
+  say "${_BOLD}setting up your machine — ${_stack} stack(s)${_RESET}"
   case "$_stack" in
     go|all)
       setup_go
@@ -232,13 +250,13 @@ cmd_setup() {
       ;;
   esac
   say ""
-  say "You're all set! Scaffold an app:"
+  say "${_GREEN}${_BOLD}You're all set!${_RESET} Scaffold an app:"
   case "$_stack" in
-    go) say "  fondasi new go my-app" ;;
-    rust) say "  fondasi new rust my-app" ;;
+    go) say "  ${_CYAN}fondasi new go my-app${_RESET}" ;;
+    rust) say "  ${_CYAN}fondasi new rust my-app${_RESET}" ;;
     all)
-      say "  fondasi new go my-app      # Go"
-      say "  fondasi new rust my-app    # Rust"
+      say "  ${_CYAN}fondasi new go my-app${_RESET}      ${_DIM}# Go${_RESET}"
+      say "  ${_CYAN}fondasi new rust my-app${_RESET}    ${_DIM}# Rust${_RESET}"
       ;;
   esac
 }
@@ -268,12 +286,12 @@ cmd_new() {
 
 cmd_doctor() {
   say "tool status:"
-  if command -v go >/dev/null 2>&1 && _v=$(go version 2>/dev/null); then ok "go $(echo "$_v" | cut -d' ' -f3)"; else say "  [MISS] go (fondasi setup --go)"; fi
-  if command -v cargo >/dev/null 2>&1 && _v=$(cargo --version 2>/dev/null); then ok "rust $(echo "$_v" | cut -d' ' -f2)"; else say "  [MISS] rust (fondasi setup --rust)"; fi
-  if command -v just >/dev/null 2>&1 && _v=$(just --version 2>/dev/null); then ok "just $(echo "$_v" | cut -d' ' -f2)"; else say "  [MISS] just (comes with fondasi setup --rust)"; fi
-  if command -v fondasi-new >/dev/null 2>&1; then ok "fondasi-new (rust scaffolder)"; else say "  [MISS] fondasi-new (fondasi setup --rust)"; fi
-  if command -v git >/dev/null 2>&1 && _v=$(git --version 2>/dev/null); then ok "git $(echo "$_v" | cut -d' ' -f3)"; else say "  [MISS] git"; fi
-  if command -v make >/dev/null 2>&1; then ok "make (optional, present)"; else say "  [--] make (optional, missing)"; fi
+  if command -v go >/dev/null 2>&1 && _v=$(go version 2>/dev/null); then ok "go $(echo "$_v" | cut -d' ' -f3)"; else miss "go (fondasi setup --go)"; fi
+  if command -v cargo >/dev/null 2>&1 && _v=$(cargo --version 2>/dev/null); then ok "rust $(echo "$_v" | cut -d' ' -f2)"; else miss "rust (fondasi setup --rust)"; fi
+  if command -v just >/dev/null 2>&1 && _v=$(just --version 2>/dev/null); then ok "just $(echo "$_v" | cut -d' ' -f2)"; else miss "just (comes with fondasi setup --rust)"; fi
+  if command -v fondasi-new >/dev/null 2>&1; then ok "fondasi-new (rust scaffolder)"; else miss "fondasi-new (fondasi setup --rust)"; fi
+  if command -v git >/dev/null 2>&1 && _v=$(git --version 2>/dev/null); then ok "git $(echo "$_v" | cut -d' ' -f3)"; else miss "git"; fi
+  if command -v make >/dev/null 2>&1; then ok "make (optional, present)"; else skip "make (optional, missing)"; fi
 }
 
 _cmd=${1:-}

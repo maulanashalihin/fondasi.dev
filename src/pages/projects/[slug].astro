@@ -19,6 +19,7 @@ const relatedGuides = (await getCollection('guides')).filter(
 <BaseLayout
   title={`${project.name} — fondasi.dev`}
   description={project.description}
+  ogImage={`/og/projects/${project.slug}.png`}
 >
   <section class="page-hero">
     <div class="container">

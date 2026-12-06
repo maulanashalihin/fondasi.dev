@@ -55,8 +55,8 @@ export const projects: ProjectItem[] = [
       'HttpOnly, SameSite sessions backed by SQLite, with Secure enforced in production behind TLS.',
       'Per-IP rate limiting on auth routes and baseline CSP, nosniff, framing, and referrer headers.',
     ],
-    quickstart: `cargo install --git https://github.com/maulanashalihin/fondasi-rust fondasi-new
-fondasi-new my-app
+    quickstart: `curl -fsSL https://fondasi.dev/install.sh | sh -s -- --rust
+fondasi new rust my-app
 cd my-app && just dev   # http://localhost:8081`,
     repoUrl: 'https://github.com/maulanashalihin/fondasi-rust',
   },
@@ -91,7 +91,8 @@ cd my-app && just dev   # http://localhost:8081`,
       'HttpOnly, SameSite session cookies stored in SQLite with remember-me TTL.',
       'Strict CSP blocking inline script tags and onclick attributes, plus nosniff and framing headers.',
     ],
-    quickstart: `go run github.com/maulanashalihin/fondasi/scripts/new@latest my-app
+    quickstart: `curl -fsSL https://fondasi.dev/install.sh | sh -s -- --go
+fondasi new go my-app
 cd my-app && make dev   # http://localhost:8080`,
     repoUrl: 'https://github.com/maulanashalihin/fondasi',
     liveUrl: 'https://fondasi.drip.id',
