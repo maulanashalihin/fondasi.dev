@@ -1,0 +1,16 @@
+[package]
+name = "fondasi"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+anyhow = "1.0.105"
+clap = { version = "4.6.10", features = ["derive", "color", "wrap_help"] }
+console = "0.16.7"
+dirs = "7.0.0"
+flate2 = "1.1.11"
+self-replace = "1.5.1"
+sha2 = "0.11.3"
+tar = "0.4.46"
+ureq = "3.6.0"
+zip = "9.9.0"
