@@ -30,18 +30,18 @@ export const projects: ProjectItem[] = [
     logo: '/logos/fondasi-rust.svg',
     badge: 'Rust Monolith',
     license: 'MIT',
-    tagline: 'Single-binary Rust monolith with security wired upfront',
+    tagline: 'Secure Rust web apps from day one — one binary, one SQLite file',
     description:
-      'Axum + bundled SQLite + Askama templates + HTMX. Auth, CSRF on every form, rate-limited endpoints, HttpOnly sessions, and compile-checked HTML in one compact binary.',
+      'Axum + bundled SQLite + Askama templates + HTMX. Authentication, CSRF on every form, rate-limited endpoints, and HttpOnly sessions come wired in — not as TODOs — inside one compact binary.',
     overview: [
-      'fondasi-rust is the Rust port of fondasi-go. Instead of leaving authentication, CSRF, rate limiting, and tests as post-scaffold TODOs, it builds those guardrails into a single compiled binary and a single SQLite file.',
-      'Templates (Askama) are compile-checked so renaming a field or breaking a route fails at build time rather than in front of users, while AGENTS.md encodes repository conventions so AI coding agents can extend and deploy safely.',
+      'fondasi-rust was born together with fondasi-go around a single goal: a web scaffold that is already secure on the first commit. Authentication, CSRF, rate limiting, and tests are not post-scaffold homework — they are the starting point, packed into one compiled binary and one SQLite file.',
+      'Everything that can break is checked early: templates are compile-checked, flows are covered by tests, and repository conventions live in AGENTS.md so AI coding agents extend and deploy the app the same safe way you would. From scaffold to production takes minutes, with hash-verified uploads and one-command rollback.',
     ],
     stack: ['Rust', 'Axum 0.8', 'SQLite', 'Askama', 'HTMX', 'Argon2id'],
     highlights: [
-      'Zero runtime dependencies on the server — bundled SQLite (WAL) inside one compact Rust binary.',
-      'Cross-compiled locally with hash-verified upload and measured ~0.27s binary swap deploys.',
-      '99% line coverage test suite covering auth flows, production CSRF, FTS5 search, and CRUD.',
+      'Security on day one — auth, CSRF, rate limiting, and sessions work out of the box, no hardening sprint required.',
+      'One binary plus one SQLite file: deploy by swapping a file, back up by copying it.',
+      '99% line coverage over auth flows, production CSRF, FTS5 search, and CRUD — the scaffold proves itself.',
     ],
     architecture: [
       { layer: 'HTTP Router', choice: 'Axum 0.8', notes: 'Typed extractors, graceful shutdown, and clean middleware layering.' },
@@ -70,8 +70,8 @@ cd my-app && just dev   # http://localhost:8081`,
     description:
       'Go + chi + pure-Go SQLite (no CGO) + templ + sqlc + Argon2id. Designed for predictable operations on a single VPS with hash-verified uploads and instant rollbacks.',
     overview: [
-      'fondasi-go pairs fast Go compilation and iteration loops with the exact same security and single-file operational model as fondasi-rust. A $6 VPS runs it comfortably, and backups are copying one SQLite file.',
-      'Because SQLite uses pure-Go modernc.org/sqlite (no CGO), cross-compiling from macOS or Windows to a Linux VPS requires zero C toolchain setup.',
+      'fondasi-go was born together with fondasi-rust around a single goal: a web scaffold that is already secure on the first commit. Where its sibling leans on the compiler, fondasi-go leans on speed — Go builds in seconds, so the loop from idea to running production stays tight.',
+      'Same promise as its twin: one binary, one SQLite file, with auth, CSRF, and rate limiting wired in. Because SQLite is pure Go with no CGO, that binary cross-compiles to a $6 Linux VPS from any laptop with zero C toolchain setup — and backups are copying one file.',
     ],
     stack: ['Go', 'chi', 'SQLite (modernc)', 'templ', 'sqlc', 'Argon2id'],
     highlights: [
