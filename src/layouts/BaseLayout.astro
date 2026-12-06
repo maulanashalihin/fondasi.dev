@@ -5,15 +5,18 @@ interface Props {
   title?: string;
   description?: string;
   canonicalPath?: string;
+  ogImage?: string;
 }
 
 const {
   title = 'fondasi.dev — Code is cheap. Speed and security aren\'t.',
   description = 'Notes and deep-dives on web performance, security engineering, and how resilient systems are built.',
   canonicalPath = Astro.url.pathname,
+  ogImage = '/og/default.png',
 } = Astro.props;
 
 const canonicalURL = new URL(canonicalPath, Astro.site ?? 'https://fondasi.dev');
+const ogImageURL = new URL(ogImage, Astro.site ?? 'https://fondasi.dev');
 const path = Astro.url.pathname;
 ---
 
@@ -33,9 +36,11 @@ const path = Astro.url.pathname;
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalURL} />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content={ogImageURL} />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageURL} />
 
     <script is:inline>
       (() => {
