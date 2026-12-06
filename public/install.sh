@@ -201,12 +201,12 @@ setup_rust() {
     ok "just installed"
   fi
   if command -v fondasi-new >/dev/null 2>&1; then
-    ok "fondasi-new (already installed)"
+    busy "refreshing fondasi-new from maulanashalihin/fondasi-rust@$_ref (recompiles, takes a few minutes)"
   else
     busy "installing fondasi-new from maulanashalihin/fondasi-rust@$_ref (compiles once, takes a few minutes)"
-    cargo install --git "https://github.com/maulanashalihin/fondasi-rust" --rev "$_ref" fondasi-new
-    ok "fondasi-new installed"
   fi
+  cargo install --force --git "https://github.com/maulanashalihin/fondasi-rust" --rev "$_ref" fondasi-new
+  ok "fondasi-new $(fondasi-new --version 2>/dev/null || echo installed)"
 }
 
 cmd_setup() {
@@ -271,14 +271,34 @@ cmd_new() {
     [ -n "$_type" ] || die "usage: fondasi new <go|rust> [name...]"
   fi
   shift
+  # After a successful scaffold, point beginners at the most comfortable
+  # workflow: let the AI agent run the dev server.
+  new_tip() { # new_tip DEVCMD PORT [scaffolder args...]
+    _devcmd=$1 _port=$2; shift 2
+    case "${1:-}" in ""|--*) _dir="my-app" ;; *) _dir="$1" ;; esac
+    say ""
+    say "${_GREEN}${_BOLD}Done!${_RESET} Your app is in ${_CYAN}./$_dir${_RESET}."
+    say "Most comfortable way to develop: open this folder in your AI agent"
+    say "and say ${_CYAN}\"run the dev server\"${_RESET} — it starts the server, runs the"
+    say "tests, and gives you the URL. You just describe features in words."
+    say "Prefer the terminal? ${_CYAN}cd $_dir && $_devcmd${_RESET}   ${_DIM}# -> http://localhost:$_port${_RESET}"
+  }
   case "$_type" in
     go|golang)
       command -v go >/dev/null 2>&1 || die "Go not found — run: fondasi setup --go"
-      exec go run github.com/maulanashalihin/fondasi/scripts/new@latest "$@"
+      if go run github.com/maulanashalihin/fondasi/scripts/new@latest "$@"; then
+        new_tip "make dev" "8080" "$@"
+      else
+        die "scaffolder failed — fix the error above and try again"
+      fi
       ;;
     rust)
       command -v fondasi-new >/dev/null 2>&1 || die "fondasi-new not found — run: fondasi setup --rust"
-      exec fondasi-new "$@"
+      if fondasi-new "$@"; then
+        new_tip "just dev" "8081" "$@"
+      else
+        die "scaffolder failed — fix the error above and try again"
+      fi
       ;;
     *) die "unknown stack: $_type (use go or rust)" ;;
   esac
