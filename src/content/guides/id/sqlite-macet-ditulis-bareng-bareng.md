@@ -39,7 +39,7 @@ Di baca, SQLite tidak pernah dekat — 2x lipat Postgres. Soalnya baca di mode W
 Insting kita kalau aplikasi macet: tambah koneksi, dari 1 jadi 8 (pool). Masuk akal di Postgres — di sana 8 koneksi artinya 8 penulis beneran kerja paralel. Di SQLite, 8 koneksi tulis itu seperti **8 kasir berebut 1 pulpen**: yang nulis tetap satu, 7 sisanya cuma antre + saling sikut, lalu coba lagi lewat `busy_timeout`.
 
 ```
-sebelum (kalah): handler -> pool isi 8 -> rebutan 1 pulpen -> coba lagi, coba lagi
+before (loses): handler -> pool of 8 -> fight over 1 lock -> busy_timeout retries
 ```
 
 Tidak ada setting PRAGMA yang bisa menambal ini. Kami sudah mengukur tangga setting lengkap (`src/bin/sqlite_tune.rs`): dari default ~4rb tulis per detik sampai full-tuned ~39-56rb per detik — 12x lipat cuma dari setting — tapi begitu kena 100 pengunjung bareng, pool tetap goyang. Karena yang salah bukan settingnya, tapi arsitekturnya: antrean yang tidak diakui sebagai antrean.
@@ -51,7 +51,7 @@ Solusinya: bikin antreannya sekalian resmi. Satu penulis, siapa datang duluan di
 ## 3. Polanya: handler cuma nitip, satu thread yang nulis
 
 ```
-sesudah (menang): handler -> antrean (mpsc) -> 1 tukang tulis -> SQLite
+after (wins): handler -> queue (mpsc) -> 1 writer -> SQLite
 ```
 
 Cara kerjanya seperti loket: handler (pelayan) tidak pernah pegang buku kas. Ia terima pesanan, tulis di kertas, taruh di tumpukan antrean, lalu kasih nomor antrean ke pengunjung. Satu tukang tulis duduk di belakang, ambil kertas satu per satu, tulis ke buku, lalu panggil nomornya. Baca? Tetap lewat jalur bebas (pool) — pembaca fotokopian tidak perlu ikut antre.
