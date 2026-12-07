@@ -1,6 +1,6 @@
 ---
-title: "SQLite Macet Saat Ditulis Bareng-bareng: Sebab dan Solusinya"
-description: "Cerita umum di VPS murah: SQLite ngebut pas sepi, ngadat pas dipakai bareng. Diukur langsung: pool isi 8 cuma 16–24rb tulis per detik dan goyang, kalah dari Postgres. Dengan satu penulis antre, tembus 52–58rb — dan 97–108rb di beban campuran. Ini kenapa bisa begitu, polanya, dan kapan kamu memang butuh Postgres."
+title: "SQLite Kalahkan Postgres 3,5x Lipat di Satu VPS"
+description: "Awalnya SQLite kalah telak adu tulis dari Postgres. Satu perubahan pola membalikkan semuanya — 3,5x lipat di mesin yang sama. Ini cerita lengkapnya, angka demi angka."
 category: "performance"
 publishedAt: "2026-12-07"
 readingTime: "10 menit baca"
