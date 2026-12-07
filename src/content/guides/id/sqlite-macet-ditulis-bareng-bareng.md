@@ -25,10 +25,10 @@ SQLite begitu. Sejak lahir aturannya: **yang baca boleh banyak, yang nulis cuma 
 
 Makanya hasil ukurnya terbelah dua. Kondisi tesnya: 20.000 baris data, 100 pengunjung bareng, 1.000 request lewat HTTP beneran (Axum). SQLite pakai pool isi 8 + WAL. Postgres 19 lokal pakai pool 8. Kode: `src/bin/axum_rw.rs`.
 
-| | SQLite (WAL + pool 8) | Postgres lokal (pool 8) |
+| | SQLite (WAL + pool of 8) | Local Postgres (pool of 8) |
 |---|---|---|
-| Baca (3.000 SELECT satuan) | ~65-68rb/detik, separuh di bawah 1 ms | ~30rb/detik, separuh di bawah 2 ms |
-| Tulis (1.000 INSERT satuan) | ~16-24rb/detik, separuh 1-2 ms | ~25,6rb/detik, separuh 3 ms |
+| Reads (3,000 point SELECTs) | ~65-68k rps, p50 1 ms | ~30k rps, p50 2 ms |
+| Writes (1,000 single INSERTs) | ~16-24k rps, p50 1-2 ms | ~25.6k rps, p50 3 ms |
 
 Cara bacanya buat orang awam: angka "rb/detik" itu berapa pengunjung yang bisa dilayani per detik. Kolom "p50 1 ms" artinya separuh pengunjung dilayani di bawah 1 milidetik — tidak kerasa. Yang bikin aplikasi terasa ngadat bukan rata-rata, tapi yang paling apes: satu request nyangkut 60 ms lebih, loading muter, orang mengira aplikasinya hang.
 
@@ -107,43 +107,43 @@ Dua detail yang bikin pola ini aman di produksi:
 1. **Antreannya ada batasnya** (2048 di sini, 4096 untuk beban campuran). Kalau yang datang membludak — misalnya PPDB dibuka jam 8 pagi — handler ikut melambat (backpressure), bukan memori server yang jebol diam-diam. Ini seperti satpam yang menahan orang di luar kalau ruangan sudah penuh: tidak enak, tapi gedungnya tidak roboh.
 2. **Resep SQL-nya disiapkan sekali** (prepared statement), dipakai berkali-kali. Karena yang nulis cuma satu tempat, tidak perlu baca resep tiap ada pesanan — gratisan yang lumayan.
 
-## 4. Tanding ulangnya: dari kalah jadi 2,5-3x lipat
+## 4. Tanding ulang khusus tulis
 
 Bebannya sama persis seperti kekalahan di atas, plus ronde kedua yang lebih berat: 5x INSERT per request dalam satu transaksi (mirip checkout yang nulis order + item + pembayaran sekaligus). 1.000 request, 100 barengan, tiga kali run. Kode: `src/bin/axum_write_cmp.rs`.
 
-| Pola | 1 INSERT/req | 5x INSERT/req |
+| Pattern | 1 INSERT/req | 5x INSERTs/req |
 |---|---|---|
-| SQLite satu penulis | ~52-58rb/detik, paling apes 2-5 ms | ~34-55rb/detik, paling apes 2-15 ms |
-| SQLite pool 8 | ~14-21rb/detik, paling apes 43-68 ms | ~15-23rb/detik, paling apes 43-62 ms |
-| Postgres pool 8 | ~18-21rb/detik, paling apes 12-13 ms | ~9-11rb/detik, paling apes 11-13 ms |
+| SQLite single-writer | ~52-58k rps, max 2-5 ms | ~34-55k rps, max 2-15 ms |
+| SQLite pool of 8 | ~14-21k rps, max 43-68 ms | ~15-23k rps, max 43-62 ms |
+| Postgres pool of 8 | ~18-21k rps, max 12-13 ms | ~9-11k rps, max 11-13 ms |
 
 Dari **kalah** (16-24rb vs 25,6rb) jadi **menang ~2,5-3x lipat atas pool dan ~2,5-5x lipat atas Postgres** untuk tulis kecil di satu mesin. Perhatikan kolom "paling apes" (max): di pool, ada pengunjung yang nunggu 43-68 ms — itu yang bikin loading muter. Di satu penulis, yang paling apes pun cuma 2-5 ms — tidak kerasa manusia.
 
 Ini bukan sulap yang bikin disk lebih cepat. Batas disknya tetap ~50rb tulis per detik di mesin ini. Bedanya: satu penulis mentok di batas itu dengan bersih, pool mentok jauh di bawahnya karena sibuk sikut-sikutan.
 
-## 5. Yang realistis: baca+tulis campur saat jam sibuk
+## 5. Ujian sebenarnya: baca dan tulis datang barengan
 
 Aplikasi beneran tidak pernah isinya tulis semua. Warung saat jam makan siang: ada yang lihat menu (baca) dan ada yang pesan (tulis), barengan. Makanya kami uji 4.000 request campuran (3.000 baca + 1.000 tulis), 100 barengan, 20rb baris data. Pola hybrid = baca lewat pool isi 8, tulis lewat satu penulis, file DB-nya tetap satu. Kode: `src/bin/axum_mixed_cmp.rs`.
 
-| Pola | Total | Baca (p95 / paling apes) | Tulis (p95 / paling apes) |
+| Pattern | Total | Read p95 / max | Write p95 / max |
 |---|---|---|---|
-| SQLite hybrid (baca pool, 1 penulis) | ~97-108rb/detik | 1 ms / 2-3 ms | 1 ms / 2 ms |
-| SQLite full pool | ~39-44rb/detik | 5-6 ms / 10-12 ms | 6-7 ms / 62-67 ms |
-| Postgres pool 8 | ~29rb/detik | 3-5 ms / 12 ms | 3-5 ms / 11-12 ms |
+| SQLite hybrid (pool reads, 1 writer) | ~97-108k rps | 1 ms / 2-3 ms | 1 ms / 2 ms |
+| SQLite all-pool | ~39-44k rps | 5-6 ms / 10-12 ms | 6-7 ms / 62-67 ms |
+| Postgres pool of 8 | ~29k rps | 3-5 ms / 12 ms | 3-5 ms / 11-12 ms |
 
 Hybrid **~2,5x lipat pool biasa dan ~3,5x lipat Postgres** di satu mesin. Yang paling penting buat pengalaman pengguna: tulis paling apes turun dari 62-67 ms ke 2 ms — dan bacanya ikut lebih cepat, karena pembaca fotokopian tidak lagi kejebak di belakang keributan penulis.
 
 Buat gambaran: traffic PPDB satu sekolah, absensi satu pabrik, atau kasir belasan cabang yang lapor ke satu VPS — semuanya masih jauh di bawah 100rb request per detik. Satu VPS + satu file SQLite + pola ini masih ketawa.
 
-## 6. Kapan kamu memang butuh Postgres
+## 6. Batas klaim artikel ini
 
-Biar adil, ada batasnya dan tidak berubah oleh angka di atas. Pindah ke Postgres kalau:
+Jujur dulu: yang kami uji cuma transaksi kecil (1x dan 5x INSERT per request), 100 koneksi bareng, satu mesin. Justru di 5x INSERT, satu penulis menangnya makin telak (~34-55rb vs ~9-11rb) — jadi tidak ada data kami yang bilang "transaksi besar Postgres menjauh". Bagian ini batas klaim, bukan vonis:
 
-- **Tulisnya nonstop di atas kemampuan satu disk** (~50rb/detik di mesin ini). Satu penulis mentok di situ dengan bersih, tapi tidak bisa lewat. Kalau aplikasimu level e-commerce nasional yang checkout tiap detik ribuan — ya itu memang bukan lawannya SQLite.
-- **Servernya sudah banyak dan semuanya nulis.** Satu penulis per server berarti balik lagi ke banyak penulis — itu rumahnya Postgres. Selama masih satu VPS, kamu belum di sini.
-- **Transaksinya makin besar dan makin barengan.** Selisihnya menyempit begitu transaksi membesar; di situlah Postgres menjauh.
+- **Satu-satunya batas yang pasti tanpa perlu diukur: SQLite itu satu file di satu mesin.** Begitu arsitekturmu butuh banyak server yang semuanya nulis, itu memang bukan tempatnya SQLite, mau angkanya sebagus apa pun. Ini batas desain, bukan batas performa.
+- **Tulis nonstop di atas kemampuan satu disk** (~50rb/detik di mesin ini). Satu penulis memang mentok di situ. Tapi pindah ke Postgres di disk yang sama tidak menembus fisika disk — yang menembus butuh arsitektur storage lain (banyak disk, sharding), dan di situlah Postgres yang multi-node jadi relevan.
+- **Transaksi besar dan mesin lain belum kami uji.** Kalau kamu mengukur di VPS-mu dan angkanya beda, itu data yang berharga, bukan kesalahan.
 
-Patokannya sederhana: **selama masih satu VPS, SQLite + hybrid belum ada lawan.** Begitu cabangnya banyak, servernya banyak, timnya banyak — baru Postgres. Jangan bayar (uang dan keribetan) sebelum waktunya.
+Patokannya sederhana: **selama masih satu VPS, SQLite + hybrid belum ada lawan.** Begitu butuh banyak server yang semuanya nulis — baru Postgres. Jangan keluar ongkos — uang maupun keribetan — sebelum waktunya.
 
 ## Checklist buat VPS-mu
 
@@ -153,6 +153,6 @@ Patokannya sederhana: **selama masih satu VPS, SQLite + hybrid belum ada lawan.*
 - [ ] Statement SQL disiapkan sekali, dipakai ulang di loop penulis
 - [ ] Batching di jalur panas (50 baris per transaksi terukur 6,5x lipat bahkan di setting default)
 - [ ] Jangan `locking_mode=EXCLUSIVE` selama masih pakai pool, jangan `synchronous=OFF` di SSD
-- [ ] Naik ke Postgres kalau tulisnya sudah melampaui satu disk atau lintas server
+- [ ] Postgres kalau butuh banyak server yang semuanya nulis (batas desain SQLite)
 
 Semua kode dan angka mentahnya ada di [rust-sqlite-postgres-bench](https://github.com/maulanashalihin/rust-sqlite-postgres-bench): `src/bin/axum_rw.rs` untuk kekalahan awalnya, `src/bin/axum_write_cmp.rs` untuk tanding ulang khusus tulis, `src/bin/axum_mixed_cmp.rs` untuk hybrid. Diukur di Mac aarch64 dengan PostgreSQL 19 lokal — rasionya yang bisa kamu bawa ke VPS-mu, angka mentahnya pasti beda, dan itu wajar.
