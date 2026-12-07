@@ -1,71 +1,71 @@
 ---
-title: "SQLite Kalahkan Postgres 3,5x Lipat di Satu VPS"
-description: "Awalnya SQLite kalah telak adu tulis dari Postgres. Satu perubahan pola membalikkan semuanya — 3,5x lipat di mesin yang sama. Ini cerita lengkapnya, angka demi angka."
+title: "SQLite Macet Saat Write Bareng: Penyebab dan Solusi Single-Writer"
+description: "Pool koneksi di SQLite justru bikin write macet saat traffic ramai. Dengan pola satu writer lewat antrean mpsc, write naik dari 16-24rb ke 52-58rb rps dan trafik campuran tembus ~100rb rps di satu VPS."
 category: "performance"
 publishedAt: "2026-12-07"
-readingTime: "10 menit baca"
+readingTime: "9 menit baca"
 relatedProject: "rust-sqlite-postgres-bench"
 ---
 
-Kalau kamu pernah bikin aplikasi untuk dipakai orang sekampung — absensi sekolah, kasir warung, PPDB, sistem antre puskesmas — alurnya biasanya sama. Awalnya di laptop ngebut. Naik ke VPS Rp150 ribu sebulan, masih ngebut. Lalu hari-H dipakai 100 orang bareng, tiba-tiba loading muter, muncul `database is locked`, dan ada yang nyeletuk: "ganti Postgres aja."
+Kalau kamu pernah bikin aplikasi lokal seperti absensi sekolah, kasir warung, PPDB, atau sistem antrean puskesmas, ceritanya hampir selalu mirip. Di laptop ngebut. Begitu naik ke VPS Rp150 ribuan sebulan, masih lancar. Masalah baru muncul di hari-H saat dipakai seratusan orang bersamaan: halaman mulai muter lama, log dipenuhi error `database is locked`, lalu ada teman yang nyeletuk, "ganti Postgres aja."
 
-Saran itu tidak salah, tapi sering terlalu cepat. Postgres itu server sendiri: perlu RAM sendiri, perlu dirawat, dan kalau pakai managed (Supabase, Neon, RDS) bayarnya dolar. Sementara aplikasimu masih satu VPS, satu file SQLite, backup tinggal copy file. Sayang kalau langsung pindah cuma karena satu masalah yang sebenarnya bisa dibereskan.
+Saran itu tidak sepenuhnya salah, tapi sering terlalu cepat diambil. Postgres itu proses server tersendiri: butuh alokasi RAM sendiri, perlu dikonfigurasi dan dirawat, dan kalau pakai layanan managed (Supabase, Neon, RDS) biayanya langsung pakai dolar. Padahal aplikasimu masih jalan di satu VPS dengan satu file SQLite, yang kalau mau backup tinggal copy file. Sayang kalau harus pindah hanya karena satu masalah yang sebenarnya bisa dibereskan di arsitektur aplikasinya.
 
-Seri benchmark kami polanya selalu sama: SQLite menang telak di baca (~2x lipat Postgres), lalu kalah di tulis. Postgres stabil di ~25,6rb tulis per detik. Pool SQLite yang sudah di-tuning cuma ~16-24rb, angkanya loncat-loncat tiap run. Mesin sama, beban sama, diulang tiga kali tetap begitu.
+Di seri benchmark yang kami jalankan, polanya selalu konsisten: SQLite unggul jauh untuk operasi read (~2x lipat Postgres), tapi kalah di operasi write. Postgres stabil di kisaran ~25,6rb write per detik, sedangkan pool SQLite yang sudah di-tuning mentok di ~16-24rb dengan angka yang naik-turun tiap kali diuji ulang. Mesinnya sama, bebannya sama, diulang tiga kali hasilnya tetap begitu.
 
-Ternyata obatnya bukan nambah koneksi, melainkan sebaliknya: penulisnya cukup satu. Hasilnya berbalik — ~52-58rb tulis per detik, yang paling apes nunggunya turun dari 68 ms ke 5 ms. Dan di beban yang realistis (baca+tulis campur), tembus ~97-108rb request per detik, ~3,5x lipat Postgres di satu mesin.
+Ternyata obatnya bukan menambah koneksi, melainkan sebaliknya: jalur write-nya cukup satu. Begitu diubah, hasilnya langsung berbalik. Throughput write naik ke ~52-58rb per detik, dan latency terburuk turun dari 68 ms menjadi 5 ms. Saat diuji dengan beban realistis (read dan write datang bersamaan), sistem ini menembus ~97-108rb request per detik, sekitar 3,5x lipat lebih cepat dari Postgres di satu mesin yang sama.
 
-Artikel ini menjelaskan kenapanya dengan bahasa manusia, bukan cuma angkanya.
+## 1. Akar masalahnya: baca boleh bareng, nulis harus gantian
 
-## 1. Duduk perkaranya: baca boleh bareng, nulis harus gantian
+Bayangkan sebuah warung makan. Papan menunya boleh dibaca 20 pengunjung sekaligus tanpa ada yang saling tunggu. Tapi buku kasnya cuma satu: kalau dua orang mau mencatat transaksi di halaman yang sama, mau tidak mau harus gantian.
 
-Bayangkan warung makan. Papan menunya boleh dibaca 20 orang sekaligus, tidak ada yang ribut. Tapi buku kasnya cuma satu, pulpennya cuma satu — kalau dua orang nulis bareng di halaman yang sama, tulisannya tabrakan. Jadi aturannya: yang mau nulis harus gantian.
+Cara kerja SQLite memang seperti itu. Dari desain aslinya, **banyak koneksi boleh melakukan read bersamaan, tapi hanya satu yang boleh melakukan write dalam satu waktu.** Ini bukan bug, melainkan aturan main di level storage engine-nya.
 
-SQLite begitu. Sejak lahir aturannya: **yang baca boleh banyak, yang nulis cuma satu dalam satu waktu.** Ini bukan bug, ini desainnya.
-
-Makanya hasil ukurnya terbelah dua. Kondisi tesnya: 20.000 baris data, 100 pengunjung bareng, 1.000 request lewat HTTP beneran (Axum). SQLite pakai pool isi 8 + WAL. Postgres 19 lokal pakai pool 8. Kode: `src/bin/axum_rw.rs`.
+Kondisi ini terlihat jelas di benchmark awal kami (`src/bin/axum_rw.rs`). Skenario ujinya: 20.000 baris data awal, 100 koneksi bersamaan lewat HTTP sungguhan (Axum). SQLite memakai pool isi 8 koneksi dengan mode WAL dan PRAGMA yang sudah di-tuning, sementara Postgres 19 lokal juga memakai pool isi 8 koneksi.
 
 | | SQLite (WAL + pool of 8) | Local Postgres (pool of 8) |
 |---|---|---|
 | Reads (3,000 point SELECTs) | ~65-68k rps, p50 1 ms | ~30k rps, p50 2 ms |
 | Writes (1,000 single INSERTs) | ~16-24k rps, p50 1-2 ms | ~25.6k rps, p50 3 ms |
 
-Cara bacanya buat orang awam: angka "rb/detik" itu berapa pengunjung yang bisa dilayani per detik. Kolom "p50 1 ms" artinya separuh pengunjung dilayani di bawah 1 milidetik — tidak kerasa. Yang bikin aplikasi terasa ngadat bukan rata-rata, tapi yang paling apes: satu request nyangkut 60 ms lebih, loading muter, orang mengira aplikasinya hang.
+Angka `rps` (requests per second) menunjukkan berapa banyak request yang selesai dilayani dalam satu detik, sedangkan `p50` adalah nilai tengah latency (separuh request tercepat selesai di bawah angka tersebut).
 
-Di baca, SQLite tidak pernah dekat — 2x lipat Postgres. Soalnya baca di mode WAL itu seperti baca fotokopian buku kas: penulis lagi nulis di buku asli, pembaca tetap bisa baca salinannya tanpa nunggu. Di tulis, kebalikannya: Postgres lebih cepat *dan* stabil (totalnya selalu ~39 ms tiap run, SQLite loncat 42→64 ms). Goyangan itu petunjuknya — masalahnya bukan mesinnya lambat, tapi pengunjungnya saling sikut.
+Untuk urusan read, SQLite unggul dua kali lipat atas Postgres. Di mode WAL, query SELECT cukup membaca snapshot data yang ada tanpa perlu menunggu writer selesai menulis ke file `-wal`.
 
-## 2. Kenapa nambah koneksi malah bikin macet
+Tapi di operasi write, keadaannya terbalik. Postgres bukan cuma lebih cepat (~25,6rb rps), tapi juga konsisten di setiap pengujian (total waktu untuk 1.000 request selalu sekitar ~39 ms). Sebaliknya, SQLite hanya mencapai ~16-24rb rps dengan total waktu yang loncat-loncat antara 42 sampai 64 ms. Meski `p50` SQLite terlihat kecil (1-2 ms), yang membuat user merasa aplikasi macet adalah ekor latency-nya saat request saling bertabrakan. Angka yang tidak stabil dari satu pengujian ke pengujian lain itu petunjuk jelasnya: bukan disknya yang lambat, melainkan koneksinya yang saling berebut lock.
 
-Insting kita kalau aplikasi macet: tambah koneksi, dari 1 jadi 8 (pool). Masuk akal di Postgres — di sana 8 koneksi artinya 8 penulis beneran kerja paralel. Di SQLite, 8 koneksi tulis itu seperti **8 kasir berebut 1 pulpen**: yang nulis tetap satu, 7 sisanya cuma antre + saling sikut, lalu coba lagi lewat `busy_timeout`.
+## 2. Kenapa menambah koneksi justru bikin macet
+
+Saat database terasa lambat, refleks pertama developer biasanya memperbesar ukuran pool, misalnya dari 1 menjadi 8 koneksi. Di Postgres, langkah itu masuk akal karena kedelapan koneksi bisa menulis secara paralel. Di SQLite, 8 koneksi write di dalam pool itu seperti **8 kasir yang berebut 1 pulpen**: yang menulis tetap cuma satu, sementara 7 koneksi lainnya mengantre di depan lock yang sama lalu mencoba ulang lewat mekanisme `busy_timeout`.
 
 ```
 before (loses): handler -> pool of 8 -> fight over 1 lock -> busy_timeout retries
 ```
 
-Tidak ada setting PRAGMA yang bisa menambal ini. Kami sudah mengukur tangga setting lengkap (`src/bin/sqlite_tune.rs`): dari default ~4rb tulis per detik sampai full-tuned ~39-56rb per detik — 12x lipat cuma dari setting — tapi begitu kena 100 pengunjung bareng, pool tetap goyang. Karena yang salah bukan settingnya, tapi arsitekturnya: antrean yang tidak diakui sebagai antrean.
+Tidak ada setting `PRAGMA` yang bisa menambal masalah ini. Dalam pengujian PRAGMA terpisah (`src/bin/sqlite_tune.rs`), tuning setting memang berhasil menaikkan kecepatan dari ~4rb write/detik (setting default) menjadi ~39-56rb write/detik. Namun begitu berhadapan dengan 100 request konkuren lewat pool, performanya tetap goyang karena arsitekturnya keliru. Membiarkan 8 koneksi berebut satu lock sebenarnya sama saja dengan bikin antrean yang tidak tertib.
 
-Analoginya di dunia nyata: 8 motor maksa masuk 1 pintu parkir bareng itu lebih lambat daripada 8 motor antre tertib lewat 1 pintu yang dijaga tukang parkir. Yang kedua terdengar lebih lambat ("cuma satu pintu!"), tapi justru lebih cepat karena tidak ada yang saling serempet.
+Solusinya sederhana: buat antreannya secara eksplisit di kode aplikasi. Cukup satu jalur write yang melayani sesuai urutan masuk (FIFO), tanpa perlu ada yang rebutan lock.
 
-Solusinya: bikin antreannya sekalian resmi. Satu penulis, siapa datang duluan dilayani duluan, tidak ada yang perlu rebutan.
-
-## 3. Polanya: handler cuma nitip, satu thread yang nulis
+## 3. Polanya: handler titip ke antrean, satu thread yang menulis
 
 ```
 after (wins): handler -> queue (mpsc) -> 1 writer -> SQLite
 ```
 
-Cara kerjanya seperti loket: handler (pelayan) tidak pernah pegang buku kas. Ia terima pesanan, tulis di kertas, taruh di tumpukan antrean, lalu kasih nomor antrean ke pengunjung. Satu tukang tulis duduk di belakang, ambil kertas satu per satu, tulis ke buku, lalu panggil nomornya. Baca? Tetap lewat jalur bebas (pool) — pembaca fotokopian tidak perlu ikut antre.
+Alurnya mirip sistem loket. Handler HTTP di depan tidak pernah menyentuh koneksi write SQLite secara langsung. Ketika ada request write masuk, handler cukup menaruh perintahnya ke antrean `mpsc` beserta channel balasan (`oneshot`) sebagai nomor panggil, lalu menunggu hasilnya secara async.
 
-Dalam Rust intinya begini (lengkap di `src/bin/axum_write_cmp.rs`):
+Di belakang, ada satu thread khusus yang memegang satu-satunya koneksi write. Thread ini mengambil perintah dari antrean satu per satu sesuai urutan masuk, mengeksekusinya ke SQLite, lalu mengirim hasilnya kembali lewat `oneshot`. Sementara itu, query read tetap memakai connection pool seperti biasa karena di mode WAL operasi read tidak terblokir oleh satu writer.
+
+Dalam Rust, inti implementasinya cukup ringkas (kode lengkapnya ada di `src/bin/axum_write_cmp.rs`):
 
 ```rust
-// Amplop titipan: isinya pesanan + nomor antrean buat manggil balik.
+// Paket perintah write beserta channel oneshot untuk mengirim balik hasilnya ke handler.
 struct WriteCmd {
     body: String,
     reply: tokio::sync::oneshot::Sender<Result<String, StatusCode>>,
 }
 
-// Tukang tulisnya: satu thread, satu koneksi, kerja FIFO sampai antrean habis.
+// Satu thread khusus pemegang koneksi write. Jalan berurutan (FIFO) tanpa rebutan lock.
 fn spawn_writer(path: &str) -> tokio::sync::mpsc::Sender<WriteCmd> {
     let (tx, mut rx) = tokio::sync::mpsc::channel::<WriteCmd>(2048);
     let path = path.to_string();
@@ -76,7 +76,7 @@ fn spawn_writer(path: &str) -> tokio::sync::mpsc::Sender<WriteCmd> {
              PRAGMA busy_timeout=5000; PRAGMA cache_size=-64000;
              PRAGMA temp_store=MEMORY; PRAGMA mmap_size=268435456;",
         ).unwrap();
-        // disiapkan sekali, dipakai berkali-kali — tidak perlu baca resep tiap pesanan
+        // Disiapkan sekali sebelum loop agar query tidak perlu di-parse ulang tiap request.
         let mut stmt = conn
             .prepare("INSERT INTO items(name, val) VALUES (?1, ?2) RETURNING id")
             .unwrap();
@@ -91,7 +91,7 @@ fn spawn_writer(path: &str) -> tokio::sync::mpsc::Sender<WriteCmd> {
     tx
 }
 
-// Pelayan: terima pesanan, taruh di antrean, tunggu dipanggil.
+// Handler HTTP: titip perintah ke antrean, lalu tunggu balasan tanpa memblokir worker async.
 async fn write(State(s): State<AppState>, body: String) -> Result<String, StatusCode> {
     let (reply_tx, reply_rx) = tokio::sync::oneshot::channel();
     s.write_tx
@@ -102,14 +102,14 @@ async fn write(State(s): State<AppState>, body: String) -> Result<String, Status
 }
 ```
 
-Dua detail yang bikin pola ini aman di produksi:
+Ada dua detail penting yang membuat pola ini aman dipakai di produksi:
 
-1. **Antreannya ada batasnya** (2048 di sini, 4096 untuk beban campuran). Kalau yang datang membludak — misalnya PPDB dibuka jam 8 pagi — handler ikut melambat (backpressure), bukan memori server yang jebol diam-diam. Ini seperti satpam yang menahan orang di luar kalau ruangan sudah penuh: tidak enak, tapi gedungnya tidak roboh.
-2. **Resep SQL-nya disiapkan sekali** (prepared statement), dipakai berkali-kali. Karena yang nulis cuma satu tempat, tidak perlu baca resep tiap ada pesanan — gratisan yang lumayan.
+1. **Kapasitas antreannya dibatasi** (`2048` di benchmark write, `4096` untuk beban campuran). Saat traffic tiba-tiba melonjak, misalnya waktu pendaftaran PPDB baru dibuka, handler yang mengirim ke antrean penuh akan otomatis tertahan (backpressure) sehingga memori server tidak ikut membengkak sampai habis. Analoginya seperti satpam yang menahan pengunjung di luar pintu saat ruangan loket penuh: masuknya memang melambat, tapi sistem di dalam tetap aman dan tidak roboh.
+2. **Prepared statement dipakai berulang kali.** Karena seluruh operasi write lewat di satu tempat, `stmt` cukup disiapkan sekali di awal sebelum loop berjalan. Setiap request tinggal memasukkan parameternya tanpa biaya parsing SQL ulang.
 
-## 4. Hasilnya setelah ganti pola
+## 4. Hasil setelah ganti pola: dari kalah jadi unggul jauh
 
-Bebannya sama persis seperti kekalahan di atas, plus ronde kedua yang lebih berat: 5x INSERT per request dalam satu transaksi (mirip checkout yang nulis order + item + pembayaran sekaligus). 1.000 request, 100 barengan, tiga kali run. Kode: `src/bin/axum_write_cmp.rs`.
+Skenario ujinya dibuat persis sama dengan benchmark awal (1.000 request, 100 koneksi bersamaan, diulang tiga kali), ditambah ronde kedua yang lebih berat: 5x INSERT per request dalam satu transaksi (mirip proses checkout yang mencatat order, daftar item, dan data pembayaran sekaligus). Kode lengkapnya ada di `src/bin/axum_write_cmp.rs`.
 
 | Pattern | 1 INSERT/req | 5x INSERTs/req |
 |---|---|---|
@@ -117,13 +117,15 @@ Bebannya sama persis seperti kekalahan di atas, plus ronde kedua yang lebih bera
 | SQLite pool of 8 | ~14-21k rps, max 43-68 ms | ~15-23k rps, max 43-62 ms |
 | Postgres pool of 8 | ~18-21k rps, max 12-13 ms | ~9-11k rps, max 11-13 ms |
 
-Dari **kalah** (16-24rb vs 25,6rb) jadi **menang ~2,5-3x lipat atas pool dan ~2,5-5x lipat atas Postgres** untuk tulis kecil di satu mesin. Perhatikan kolom "paling apes" (max): di pool, ada pengunjung yang nunggu 43-68 ms — itu yang bikin loading muter. Di satu penulis, yang paling apes pun cuma 2-5 ms — tidak kerasa manusia.
+Hasilnya berbalik tajam: dari sebelumnya kalah, pola single-writer kini unggul ~2,5-3x lipat atas pool SQLite dan ~2,5-5x lipat atas Postgres untuk transaksi write kecil hingga menengah di satu mesin.
 
-Ini bukan sulap yang bikin disk lebih cepat. Batas disknya tetap ~50rb tulis per detik di mesin ini. Bedanya: satu penulis mentok di batas itu dengan bersih, pool mentok jauh di bawahnya karena sibuk sikut-sikutan.
+Hal yang paling terasa bagi pengguna ada di kolom `max`. Pada pool berisi 8 koneksi, selalu ada request yang bernasib sial menunggu 43-68 ms karena benturan lock dan retry `busy_timeout`. Dengan single-writer, latency paling lambat turun menjadi hanya 2-5 ms (untuk 1 INSERT). Di sisi layar pengguna, jeda seperti itu hampir tidak terasa sama sekali.
 
-## 5. Ujian sebenarnya: baca dan tulis datang barengan
+Pola ini tentu tidak menyulap SSD menjadi lebih cepat. Batas kemampuan disk di mesin uji tetap berada di sekitar ~50rb write per detik. Bedanya, satu writer bisa menyentuh batas maksimal tersebut tanpa ada waktu terbuang untuk rebutan kunci, sedangkan pool mentok jauh di bawahnya karena sibuk mengatasi lock contention.
 
-Aplikasi beneran tidak pernah isinya tulis semua. Warung saat jam makan siang: ada yang lihat menu (baca) dan ada yang pesan (tulis), barengan. Makanya kami uji 4.000 request campuran (3.000 baca + 1.000 tulis), 100 barengan, 20rb baris data. Pola hybrid = baca lewat pool isi 8, tulis lewat satu penulis, file DB-nya tetap satu. Kode: `src/bin/axum_mixed_cmp.rs`.
+## 5. Ujian sebenarnya: read dan write datang bersamaan
+
+Aplikasi sungguhan jarang sekali hanya berisi operasi write. Pada jam sibuk, request read dan write datang bercampur secara bersamaan. Untuk menyimulasikan kondisi itu, kami menguji 4.000 request campuran (3.000 read + 1.000 write) dengan 100 koneksi bersamaan pada 20.000 baris data (`src/bin/axum_mixed_cmp.rs`). Pola hybrid di sini berarti semua read lewat pool isi 8 koneksi dan semua write lewat satu thread writer ke file database yang sama.
 
 | Pattern | Total | Read p95 / max | Write p95 / max |
 |---|---|---|---|
@@ -131,28 +133,31 @@ Aplikasi beneran tidak pernah isinya tulis semua. Warung saat jam makan siang: a
 | SQLite all-pool | ~39-44k rps | 5-6 ms / 10-12 ms | 6-7 ms / 62-67 ms |
 | Postgres pool of 8 | ~29k rps | 3-5 ms / 12 ms | 3-5 ms / 11-12 ms |
 
-Hybrid **~2,5x lipat pool biasa dan ~3,5x lipat Postgres** di satu mesin. Yang paling penting buat pengalaman pengguna: tulis paling apes turun dari 62-67 ms ke 2 ms — dan bacanya ikut lebih cepat, karena pembaca fotokopian tidak lagi kejebak di belakang keributan penulis.
+Pola hybrid menembus ~97-108rb rps, sekitar ~2,5x lipat lebih cepat dari SQLite all-pool dan ~3,5x lipat lebih cepat dari Postgres di satu mesin.
 
-Buat gambaran: traffic PPDB satu sekolah, absensi satu pabrik, atau kasir belasan cabang yang lapor ke satu VPS — semuanya masih jauh di bawah 100rb request per detik. Satu VPS + satu file SQLite + pola ini masih ketawa.
+Yang menarik, bukan hanya latency write terburuk yang turun dari 62-67 ms ke 2 ms, performa read juga ikut melesat (`p95` turun dari 5-6 ms ke 1 ms). Karena koneksi write tidak lagi membuat antrean liar di dalam pool, jalur read bisa berjalan mulus di mode WAL.
 
-## 6. Batas klaim artikel ini
+Sebagai gambaran skala, traffic PPDB satu sekolah, absensi satu perusahaan, atau sistem kasir belasan cabang yang melapor ke satu VPS masih jauh di bawah angka 100rb request per detik. Satu VPS dengan satu file SQLite dan pola ini masih punya ruang napas yang sangat lega.
 
-Jujur dulu: yang kami uji cuma transaksi kecil (1x dan 5x INSERT per request), 100 koneksi bareng, satu mesin. Justru di 5x INSERT, satu penulis menangnya makin telak (~34-55rb vs ~9-11rb) — jadi tidak ada data kami yang bilang "transaksi besar Postgres menjauh". Bagian ini batas klaim, bukan vonis:
+## 6. Batasan yang perlu dipahami
 
-- **Satu-satunya batas yang pasti tanpa perlu diukur: SQLite itu satu file di satu mesin.** Begitu arsitekturmu butuh banyak server yang semuanya nulis, itu memang bukan tempatnya SQLite, mau angkanya sebagus apa pun. Ini batas desain, bukan batas performa.
-- **Tulis nonstop di atas kemampuan satu disk** (~50rb/detik di mesin ini). Satu penulis memang mentok di situ. Tapi pindah ke Postgres di disk yang sama tidak menembus fisika disk — yang menembus butuh arsitektur storage lain (banyak disk, sharding), dan di situlah Postgres yang multi-node jadi relevan.
-- **Transaksi besar dan mesin lain belum kami uji.** Kalau kamu mengukur di VPS-mu dan angkanya beda, itu data yang berharga, bukan kesalahan.
+Benchmark ini menguji transaksi singkat (1x dan 5x INSERT per request) dengan 100 koneksi bersamaan di satu mesin. Untuk skenario transaksi kecil hingga menengah di satu node, pola hybrid SQLite memang unggul jauh, tapi tetap ada batas arsitektur yang wajib dipegang:
 
-Patokannya sederhana: **selama masih satu VPS, SQLite + hybrid belum ada lawan.** Begitu butuh banyak server yang semuanya nulis — baru Postgres. Jangan keluar ongkos — uang maupun keribetan — sebelum waktunya.
+- **SQLite terikat pada satu file di satu mesin.** Begitu arsitektur sistemmu menuntut beberapa server aplikasi sekaligus yang semuanya perlu menulis ke database yang sama, SQLite bukan tempatnya, seberapa pun tinggi angka benchmark-nya di satu mesin. Ini batas desain, bukan soal cepat atau lambat.
+- **Beban write nonstop yang melampaui batas satu disk** (~50rb write/detik pada mesin uji ini). Single-writer hanya memaksimalkan kemampuan satu disk tanpa contention, bukan menembus batas fisiknya. Pindah ke Postgres di disk yang sama pun tidak akan menembus batas fisik disk tersebut; di titik itu kamu butuh arsitektur multi-disk atau sharding, dan di situlah Postgres mulai relevan.
+- **Transaksi besar dan karakteristik mesin lain perlu diukur ulang.** Jika aplikasimu sering menjalankan transaksi berukuran besar atau berjalan di VPS Linux dengan karakteristik storage tertentu, lakukan benchmark sendiri dengan pola beban kerjamu.
 
-## Checklist buat VPS-mu
+Patokannya sederhana: **selama aplikasimu cukup jalan di satu VPS, pola hybrid SQLite ini sulit dikalahkan.** Baru pertimbangkan pindah ke Postgres ketika sistemmu sudah menuntut multi-server yang sama-sama melakukan write atau butuh fitur khusus server database terpusat. Tidak perlu menambah biaya dan kerumitan operasional sebelum benar-benar dibutuhkan.
 
-- [ ] `journal_mode=WAL`, `synchronous=NORMAL`, `busy_timeout=5000` di setiap koneksi (wajib, ini 80% kemenangan)
-- [ ] Baca lewat pool (`max_size` ≈ jumlah CPU), semua yang blocking lewat `spawn_blocking`
-- [ ] Tulis lewat satu antrean `mpsc` berbatas + jawaban oneshot, satu thread penulis
-- [ ] Statement SQL disiapkan sekali, dipakai ulang di loop penulis
-- [ ] Batching di jalur panas (50 baris per transaksi terukur 6,5x lipat bahkan di setting default)
-- [ ] Jangan `locking_mode=EXCLUSIVE` selama masih pakai pool, jangan `synchronous=OFF` di SSD
-- [ ] Postgres kalau butuh banyak server yang semuanya nulis (batas desain SQLite)
+## Checklist penerapan di VPS
 
-Semua kode dan angka mentahnya ada di [rust-sqlite-postgres-bench](https://github.com/maulanashalihin/rust-sqlite-postgres-bench): `src/bin/axum_rw.rs` untuk kekalahan awalnya, `src/bin/axum_write_cmp.rs` untuk hasil setelah ganti pola, `src/bin/axum_mixed_cmp.rs` untuk hybrid. Diukur di Mac aarch64 dengan PostgreSQL 19 lokal — rasionya yang bisa kamu bawa ke VPS-mu, angka mentahnya pasti beda, dan itu wajar.
+- [ ] Aktifkan `journal_mode=WAL`, `synchronous=NORMAL`, dan `busy_timeout=5000` di setiap koneksi (penyumbang terbesar stabilitas dan performa)
+- [ ] Jalankan operasi read lewat connection pool (`max_size` sekitar jumlah core CPU), dan bungkus semua panggilan blocking dengan `spawn_blocking`
+- [ ] Arahkan semua operasi write lewat satu bounded `mpsc` channel + balasan `oneshot` ke satu thread writer
+- [ ] Siapkan `prepared statement` sekali di luar loop writer agar dipakai ulang di setiap perintah
+- [ ] Lakukan batching di jalur write yang padat (50 baris per transaksi terbukti ~6,5x lebih cepat bahkan pada setting default)
+- [ ] Jangan pakai `locking_mode=EXCLUSIVE` selama masih memakai pool, dan hindari `synchronous=OFF` di SSD demi keamanan data
+- [ ] Jadwalkan `PRAGMA wal_checkpoint(TRUNCATE)` secara berkala pada beban write tinggi agar ukuran file `-wal` tidak membengkak terus
+- [ ] Pindah ke Postgres hanya jika arsitektur sudah membutuhkan banyak server yang sama-sama melakukan write
+
+Seluruh kode benchmark dan angka mentahnya tersedia di [rust-sqlite-postgres-bench](https://github.com/maulanashalihin/rust-sqlite-postgres-bench): `src/bin/axum_rw.rs` untuk benchmark awal, `src/bin/axum_write_cmp.rs` untuk perbandingan single-writer, dan `src/bin/axum_mixed_cmp.rs` untuk skenario hybrid. Semua angka diukur di Mac aarch64 dengan PostgreSQL 19 lokal. Angka mentah di VPS Linux milikmu pasti berbeda tergantung spesifikasi CPU dan disk, tapi rasio perbandingannya tetap bisa dijadikan patokan.

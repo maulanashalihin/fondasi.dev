@@ -619,13 +619,29 @@ a.project-title:hover {
   text-underline-offset: 3px;
 }
 
+.prose .table-wrap {
+  width: 100%;
+  max-width: 100%;
+  margin: 1.5rem 0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
 .prose table {
   width: 100%;
-  margin: 1.5rem 0;
+  margin: 0;
   border-collapse: separate;
   border-spacing: 0;
   font-size: 0.92rem;
   line-height: 1.55;
+}
+
+.prose > table {
+  margin: 1.5rem 0;
   border: 1px solid var(--border);
   border-radius: 8px;
   overflow: hidden;
@@ -1162,6 +1178,19 @@ a.project-title:hover {
   .filter-toolbar {
     flex-direction: column;
     align-items: stretch;
+  }
+  .prose > table {
+    display: block;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .prose .table-wrap th,
+  .prose .table-wrap td,
+  .prose > table th,
+  .prose > table td {
+    white-space: nowrap;
+    padding: 0.6rem 0.8rem;
+    font-size: 0.86rem;
   }
 }
 
