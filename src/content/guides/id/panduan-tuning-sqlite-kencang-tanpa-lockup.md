@@ -78,6 +78,8 @@ handler → mpsc::channel → satu task writer → SQLite
 
 Handler tidak pernah menyentuh database langsung; ia mengirim perintah dan menunggu balasan. Tidak ada lock contention, tidak ada busy_timeout yang tersentuh, throughput = kecepatan serial maksimal disk. Ini pola yang sama dipakai antrean kerja pada umumnya — hanya saja databasenya SQLite.
 
+Pola ini sudah kami ukur end-to-end lewat HTTP asli: satu writer mencapai ~52-58rb write/detik, sementara pool isi 8 hanya ~14-21rb dan Postgres lokal ~18-21rb — dan hybrid pool-untuk-read plus satu writer menyentuh ~97-108rb req/s di traffic campuran. Angka lengkapnya di [SQLite Kalah di Write Murni. Satu Writer Membalikkannya.](/guides/id/sqlite-satu-writer-membalikkan-write)
+
 ## Checklist
 
 - [ ] `journal_mode=WAL`, `synchronous=NORMAL`, `busy_timeout=5000` di setiap koneksi

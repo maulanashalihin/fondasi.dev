@@ -78,6 +78,8 @@ handler → mpsc::channel → single writer task → SQLite
 
 Handlers never touch the database directly; they send a command and await the reply. No lock contention, no busy_timeout ever tripping, throughput at the disk's serial maximum. The same pattern as any work queue — except the database is SQLite.
 
+We have since measured this end-to-end over real HTTP: the single writer does ~52-58k writes/sec where the pool of 8 managed ~14-21k and local Postgres ~18-21k — and the hybrid of pool-reads plus one writer reaches ~97-108k req/s on mixed traffic. Full numbers in [SQLite Lost the Write Benchmark. One Writer Won It Back.](/guides/en/sqlite-single-writer-comeback)
+
 ## Checklist
 
 - [ ] `journal_mode=WAL`, `synchronous=NORMAL`, `busy_timeout=5000` on every connection

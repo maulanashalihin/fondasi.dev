@@ -71,10 +71,20 @@ const guides = (await getCollection('guides')).sort(
         <a href="/guides" class="section-link">All guides &rarr;</a>
       </div>
 
-      <div class="grid-3">
-        {guides.map((guide) => (
-          <a href={`/guides/${guide.id}`} class="card">
-            <span class="badge">{guide.data.category}</span>
+      <div class="filter-toolbar">
+        <div class="filter-row segmented" role="group" aria-label="Toggle guides language">
+          <button type="button" class="filter-btn" data-filter-type="lang" data-filter="en" aria-pressed="false">EN</button>
+          <button type="button" class="filter-btn" data-filter-type="lang" data-filter="id" aria-pressed="false">ID</button>
+        </div>
+      </div>
+
+      <div class="grid-3" id="home-guides-grid">
+        {guides.slice(0, 6).map((guide) => (
+          <a href={`/guides/${guide.id}`} class="card" data-lang={guide.id.split('/')[0]}>
+            <span class="tag-list spread">
+              <span class="badge">{guide.data.category}</span>
+              <span class="badge badge-neutral">{guide.id.split('/')[0] === 'id' ? 'ID' : 'EN'}</span>
+            </span>
             <h3>{guide.data.title}</h3>
             <p>{guide.data.description}</p>
             <div class="card-meta">
@@ -254,4 +264,26 @@ const guides = (await getCollection('guides')).sort(
       </div>
     </div>
   </section>
+
+  <script is:inline>
+    (() => {
+      const buttons = document.querySelectorAll('#guides .filter-btn');
+      const cards = document.querySelectorAll('#home-guides-grid .card');
+      let activeLang = 'all';
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const filter = btn.getAttribute('data-filter');
+          // simple EN/ID toggle: clicking the active one resets to all
+          activeLang = activeLang === filter ? 'all' : filter;
+          buttons.forEach((b) => {
+            b.setAttribute('aria-pressed', String(b.getAttribute('data-filter') === activeLang));
+          });
+          cards.forEach((card) => {
+            const lang = card.getAttribute('data-lang');
+            card.style.display = activeLang === 'all' || lang === activeLang ? 'flex' : 'none';
+          });
+        });
+      });
+    })();
+  </script>
 </BaseLayout>
