@@ -107,7 +107,7 @@ Dua detail yang bikin pola ini aman di produksi:
 1. **Antreannya ada batasnya** (2048 di sini, 4096 untuk beban campuran). Kalau yang datang membludak — misalnya PPDB dibuka jam 8 pagi — handler ikut melambat (backpressure), bukan memori server yang jebol diam-diam. Ini seperti satpam yang menahan orang di luar kalau ruangan sudah penuh: tidak enak, tapi gedungnya tidak roboh.
 2. **Resep SQL-nya disiapkan sekali** (prepared statement), dipakai berkali-kali. Karena yang nulis cuma satu tempat, tidak perlu baca resep tiap ada pesanan — gratisan yang lumayan.
 
-## 4. Tanding ulang khusus tulis
+## 4. Hasilnya setelah ganti pola
 
 Bebannya sama persis seperti kekalahan di atas, plus ronde kedua yang lebih berat: 5x INSERT per request dalam satu transaksi (mirip checkout yang nulis order + item + pembayaran sekaligus). 1.000 request, 100 barengan, tiga kali run. Kode: `src/bin/axum_write_cmp.rs`.
 
@@ -155,4 +155,4 @@ Patokannya sederhana: **selama masih satu VPS, SQLite + hybrid belum ada lawan.*
 - [ ] Jangan `locking_mode=EXCLUSIVE` selama masih pakai pool, jangan `synchronous=OFF` di SSD
 - [ ] Postgres kalau butuh banyak server yang semuanya nulis (batas desain SQLite)
 
-Semua kode dan angka mentahnya ada di [rust-sqlite-postgres-bench](https://github.com/maulanashalihin/rust-sqlite-postgres-bench): `src/bin/axum_rw.rs` untuk kekalahan awalnya, `src/bin/axum_write_cmp.rs` untuk tanding ulang khusus tulis, `src/bin/axum_mixed_cmp.rs` untuk hybrid. Diukur di Mac aarch64 dengan PostgreSQL 19 lokal — rasionya yang bisa kamu bawa ke VPS-mu, angka mentahnya pasti beda, dan itu wajar.
+Semua kode dan angka mentahnya ada di [rust-sqlite-postgres-bench](https://github.com/maulanashalihin/rust-sqlite-postgres-bench): `src/bin/axum_rw.rs` untuk kekalahan awalnya, `src/bin/axum_write_cmp.rs` untuk hasil setelah ganti pola, `src/bin/axum_mixed_cmp.rs` untuk hybrid. Diukur di Mac aarch64 dengan PostgreSQL 19 lokal — rasionya yang bisa kamu bawa ke VPS-mu, angka mentahnya pasti beda, dan itu wajar.
