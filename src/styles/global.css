@@ -473,6 +473,10 @@ a.card:hover {
   gap: 0.4rem;
 }
 
+.tag-list.spread {
+  justify-content: space-between;
+}
+
 .project-links {
   margin-top: auto;
   padding-top: 0.75rem;
@@ -1097,6 +1101,19 @@ a.project-title:hover {
 }
 
 /* Filter pills */
+.filter-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.filter-toolbar .filter-row {
+  margin-bottom: 0;
+}
+
 .filter-row {
   display: flex;
   flex-wrap: wrap;
@@ -1119,6 +1136,33 @@ a.project-title:hover {
   background: var(--accent-soft);
   border-color: var(--accent);
   color: var(--accent-text);
+}
+
+/* Joined EN/ID language toggle */
+.filter-row.segmented {
+  flex-wrap: nowrap;
+  gap: 0;
+}
+
+.filter-row.segmented .filter-btn {
+  border-radius: 0;
+  margin-left: -1px;
+}
+
+.filter-row.segmented .filter-btn:first-child {
+  border-radius: 999px 0 0 999px;
+  margin-left: 0;
+}
+
+.filter-row.segmented .filter-btn:last-child {
+  border-radius: 0 999px 999px 0;
+}
+
+@media (max-width: 640px) {
+  .filter-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
 }
 
 /* Footer */

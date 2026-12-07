@@ -23,17 +23,26 @@ const guides = (await getCollection('guides')).sort(
 
   <section class="section">
     <div class="container">
+      <div class="filter-toolbar">
       <div class="filter-row" role="group" aria-label="Filter guides by category">
-        <button type="button" class="filter-btn" data-filter="all" aria-pressed="true">all ({guides.length})</button>
-        <button type="button" class="filter-btn" data-filter="performance" aria-pressed="false">performance</button>
-        <button type="button" class="filter-btn" data-filter="security" aria-pressed="false">security</button>
-        <button type="button" class="filter-btn" data-filter="architecture" aria-pressed="false">architecture</button>
+        <button type="button" class="filter-btn" data-filter-type="category" data-filter="all" aria-pressed="true">all ({guides.length})</button>
+        <button type="button" class="filter-btn" data-filter-type="category" data-filter="performance" aria-pressed="false">performance</button>
+        <button type="button" class="filter-btn" data-filter-type="category" data-filter="security" aria-pressed="false">security</button>
+        <button type="button" class="filter-btn" data-filter-type="category" data-filter="architecture" aria-pressed="false">architecture</button>
+      </div>
+      <div class="filter-row segmented" role="group" aria-label="Toggle guides language">
+        <button type="button" class="filter-btn" data-filter-type="lang" data-filter="en" aria-pressed="false">EN</button>
+        <button type="button" class="filter-btn" data-filter-type="lang" data-filter="id" aria-pressed="false">ID</button>
+      </div>
       </div>
 
       <div class="grid-3" id="guides-grid">
         {guides.map((guide) => (
-          <a href={`/guides/${guide.id}`} class="card" data-category={guide.data.category}>
-            <span class="badge">{guide.data.category}</span>
+          <a href={`/guides/${guide.id}`} class="card" data-category={guide.data.category} data-lang={guide.id.split('/')[0]}>
+            <span class="tag-list spread">
+              <span class="badge">{guide.data.category}</span>
+              <span class="badge badge-neutral">{guide.id.split('/')[0] === 'id' ? 'ID' : 'EN'}</span>
+            </span>
             <h3>{guide.data.title}</h3>
             <p>{guide.data.description}</p>
             <div class="card-meta">
@@ -50,15 +59,37 @@ const guides = (await getCollection('guides')).sort(
     (() => {
       const buttons = document.querySelectorAll('.filter-btn');
       const cards = document.querySelectorAll('#guides-grid .card');
+      const active = { category: 'all', lang: 'all' };
+      const applyFilters = () => {
+        cards.forEach((card) => {
+          const cat = card.getAttribute('data-category');
+          const lang = card.getAttribute('data-lang');
+          const catOk = active.category === 'all' || cat === active.category;
+          const langOk = active.lang === 'all' || lang === active.lang;
+          card.style.display = catOk && langOk ? 'flex' : 'none';
+        });
+      };
       buttons.forEach((btn) => {
         btn.addEventListener('click', () => {
+          const type = btn.getAttribute('data-filter-type');
           const filter = btn.getAttribute('data-filter');
-          buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-          cards.forEach((card) => {
-            const cat = card.getAttribute('data-category');
-            const show = filter === 'all' || cat === filter;
-            card.style.display = show ? 'flex' : 'none';
-          });
+          if (type === 'lang') {
+            // simple EN/ID toggle: clicking the active one resets to all
+            active.lang = active.lang === filter ? 'all' : filter;
+            buttons.forEach((b) => {
+              if (b.getAttribute('data-filter-type') === 'lang') {
+                b.setAttribute('aria-pressed', String(b.getAttribute('data-filter') === active.lang));
+              }
+            });
+          } else {
+            active.category = filter;
+            buttons.forEach((b) => {
+              if (b.getAttribute('data-filter-type') === 'category') {
+                b.setAttribute('aria-pressed', String(b === btn));
+              }
+            });
+          }
+          applyFilters();
         });
       });
     })();
