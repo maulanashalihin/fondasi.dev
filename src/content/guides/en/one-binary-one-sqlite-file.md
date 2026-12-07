@@ -3,7 +3,7 @@ title: "One Binary, One SQLite File: Boring Architecture That Scales Further Tha
 description: "Why removing network hops, external caches, and container orchestration often produces lower latency and simpler operations than distributed stacks."
 category: "performance"
 publishedAt: "2026-12-03"
-readingTime: "5 min read"
+readingTime: "3 min read"
 featured: true
 relatedProject: "fondasi-go"
 ---
@@ -23,8 +23,9 @@ Consider what happens on a typical dynamic request in a split architecture:
 
 Now compare that with a single-process monolith backed by embedded SQLite in **WAL (Write-Ahead Logging)** mode:
 
-- Session lookups and primary queries happen in-process via local file I/O and OS page cache—measured in **microseconds**, not milliseconds.
-- Eliminating serialization boundaries between backend and frontend lets you render HTML directly (via server templates or in-process SSR) with predictable tail latency.
+- Session lookups and primary queries happen in-process via local file I/O and OS page cache, measured in **microseconds**, not milliseconds.
+- Eliminating serialization boundaries between backend and frontend lets you render HTML directly (via compiled templates like `templ` / `Askama`, or in-process SSR in `dulak`) with predictable tail latency.
+- Background work like outbound email doesn't require Redis or RabbitMQ either—in `fondasi-go`, a SQLite `jobs` table with retry limits handles async mail in the same binary.
 
 ## Tuning SQLite for web workloads
 
@@ -46,8 +47,8 @@ Two rules keep SQLite trouble-free:
 
 When your entire application is one compiled binary (`fondasi-go`, `fondasi-rust`) or one Bun process (`dulak`) plus one `.db` file:
 
-- **Deploys are atomic swaps** (measured around ~0.27s on a single VPS with zero server-side toolchain).
-- **Backups are copying one consistent snapshot**, not coordinating multi-service dumps.
-- **Debugging at 2 AM** means checking one process and `journalctl`—not tracing logs across five containers.
+- **Cross-compiling and deploys are trivial.** With pure-Go SQLite (`modernc.org/sqlite`, zero CGO) or bundled `rusqlite`, you build from any laptop for a $6 Linux VPS and deploy as an atomic file swap (measured around ~0.27s on a single VPS with zero server-side toolchain).
+- **Backups are copying one consistent snapshot**, using `VACUUM INTO` rather than coordinating multi-service dumps.
+- **Debugging at 2 AM** means checking one process and `journalctl`, not tracing logs across five containers.
 
 Start simple. Only pay the complexity tax of distributed infrastructure when real measurements prove you have outgrown a single machine.

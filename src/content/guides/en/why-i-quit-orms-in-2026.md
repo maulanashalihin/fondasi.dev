@@ -21,7 +21,7 @@ Every incoming request passes through this: request → ORM → query builder �
 
 It's a tollbooth on an open road. The booth isn't evil. But if the road is open, what's the booth for?
 
-In 2026 the case for it keeps thinning. The layer once helped because humans hated writing SQL. Now AI agents write the code, and they write SQL just as fluently. What remains is pure overhead — stack your app never needed in the first place.
+In 2026, that translation tax is harder to justify. Every query still pays the CPU and memory overhead of assembling queries and mapping objects, even though writing and validating SQL directly is now fast and safe.
 
 ## 2. Select * and N+1 by default
 
@@ -37,9 +37,9 @@ foreach ($posts as $post) {
 }
 ```
 
-The first fetches every column including ones never displayed — and six months later silently drags along a newly added sensitive column, with zero lines of query code changed. The second looks cheap (`$post->comments` reads like data already there) while hitting the database per row. Ten rows, eleven queries.
+The first fetches every column including ones never displayed—and six months later silently drags along a newly added sensitive column, with zero lines of query code changed. The second looks cheap (`$post->comments` reads like data already there) while hitting the database per row. Ten rows, eleven queries.
 
-Note the word "prone", not "certain". The defaults are the problem: fetch everything, load relations later. You can fight it with a limit here, an eager-load there — but that means constantly working around your own tool's factory settings. A good tool doesn't need workarounds for everyday cases.
+The issue isn't that ORMs force you into this, it's that the defaults lean this way: fetch everything, load relations later. You can fight it with a limit here and an eager-load there, but that means constantly working around your own tool's factory settings. A good tool shouldn't need workarounds for everyday cases.
 
 Hand-written queries don't have this problem, for the plain reason that what's fetched is written down. Want 3 columns, write 3 columns. Want a comment count, write `COUNT` in a single query. Nothing hidden, nothing leaking quietly.
 
@@ -89,10 +89,10 @@ Testing means calling the function directly. Reusing it on three pages means thr
 
 **4. Columns named one by one, every filter backed by an index.** No `*`, so sensitive columns never tag along. And every filtered column has its matching index in the migration file, sitting next to the query.
 
-That's it. Four steps, no magic library. The result: no layer between request and database, no silent select *, no invisible N+1, and every query testable with a single function call.
+That's it. Four steps, no magic library. No hidden `select *`, no invisible N+1, and every query can be tested with a direct function call.
 
 ## Conclusion
 
-Three reasons, one root: a needless layer. It slows every request for work whose result never changes, its defaults push select * and N+1, and its assembly style drags data logic into handlers until it's untestable. Remove the layer — write the SQL directly, wrap it in one function — and all three disappear at once.
+Three symptoms, one root cause: an unnecessary translation layer sitting between your handlers and your database. Remove it, put your SQL in named files, and wrap each query in a plain function. You get faster requests, explicit columns, and tests that run without booting HTTP.
 
 Full examples of the pattern live in [fondasi](https://github.com/maulanashalihin/fondasi) (Go) and [fondasi-rust](https://github.com/maulanashalihin/fondasi-rust) (Rust).

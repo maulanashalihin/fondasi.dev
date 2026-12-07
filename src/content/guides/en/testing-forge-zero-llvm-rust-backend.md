@@ -3,7 +3,7 @@ title: "Forge: The Drop-In Cargo Replacement That Fixes Rust's Biggest Pains"
 description: "Slow builds, gigabyte target dirs, cross-compile hell, plugin sprawl — Forge attacks every classic Rust pain with a zero-LLVM backend and a shared build store. We benchmarked it, put it in production, and checked the fine print. Here is the full picture."
 category: "performance"
 publishedAt: "2026-12-06"
-readingTime: "15 min read"
+readingTime: "10 min read"
 featured: true
 relatedProject: "fondasi-rust"
 ---
