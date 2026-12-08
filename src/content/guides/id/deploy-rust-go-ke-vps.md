@@ -1,5 +1,5 @@
 ---
-title: "Deploy App Fondasi ke VPS: Panduan Lengkap untuk yang Baru Pertama Kali"
+title: "Deploy Rust / Go ke VPS: Panduan Lengkap untuk yang Baru Pertama Kali"
 description: "Belum pernah deploy aplikasi Go atau Rust ke VPS? Pakai enam file di folder prompts/: cukup compile di laptop, pasang systemd dan HTTPS otomatis, sampai update rutin dengan rollback hitungan detik."
 category: "architecture"
 publishedAt: "2026-12-08"

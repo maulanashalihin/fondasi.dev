@@ -14,5 +14,6 @@ export default defineConfig({
   },
   redirects: {
     '/projects/fondasi': '/projects/fondasi-go',
+    '/guides/id/deploy-app-fondasi-ke-vps': '/guides/id/deploy-rust-go-ke-vps',
   },
 });
