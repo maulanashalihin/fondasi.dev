@@ -4,7 +4,7 @@ description: "One block of PRAGMAs made SQLite writes 12x faster and lockup-free
 category: "performance"
 publishedAt: "2026-12-07"
 readingTime: "6 min read"
-relatedProject: "rust-sqlite-postgres-bench"
+relatedProject: "fondasi-rust"
 ---
 
 SQLite is fast — until several connections hit it at once. Then writes slow down, requests pile up, and if you're unlucky you get `database is locked`. The good news: nearly all of it is fixed by one block of settings plus three rules. This guide shows both, with measured before-and-after numbers.

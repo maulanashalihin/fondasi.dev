@@ -4,7 +4,7 @@ description: "SQLite's pool lost pure writes to Postgres, 16–24k vs 25.6k rps.
 category: "performance"
 publishedAt: "2026-12-07"
 readingTime: "8 min read"
-relatedProject: "rust-sqlite-postgres-bench"
+relatedProject: "fondasi-rust"
 ---
 
 Every earlier benchmark in this series had the same shape: SQLite wins reads by ~2x, then loses pure writes. Postgres did ~25.6k writes/sec and stayed flat. A tuned SQLite pool managed ~16-24k and wobbled. Same machine, same workload, three runs in a row.

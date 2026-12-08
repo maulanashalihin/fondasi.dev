@@ -4,7 +4,7 @@ description: "Satu blok PRAGMA membuat write SQLite 12x lebih cepat dan bebas lo
 category: "performance"
 publishedAt: "2026-12-07"
 readingTime: "6 menit baca"
-relatedProject: "rust-sqlite-postgres-bench"
+relatedProject: "fondasi-rust"
 ---
 
 SQLite itu kencang, sampai kamu mengaksesnya dari banyak koneksi sekaligus. Tiba-tiba operasi write melambat, request mulai mengantre, dan ujung-ujungnya muncul error `database is locked`. Kabar baiknya, hampir semua masalah itu beres dengan satu blok pengaturan `PRAGMA` dan beberapa aturan dasar. Panduan ini merangkum keduanya, lengkap dengan angka sebelum dan sesudah yang kami ukur langsung.

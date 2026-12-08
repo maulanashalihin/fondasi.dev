@@ -4,10 +4,10 @@ description: "Pool koneksi di SQLite justru bikin write macet saat traffic ramai
 category: "performance"
 publishedAt: "2026-12-07"
 readingTime: "9 menit baca"
-relatedProject: "rust-sqlite-postgres-bench"
+relatedProject: "fondasi-rust"
 ---
 
-Kalau kamu pernah bikin aplikasi lokal seperti absensi sekolah, kasir warung, PPDB, atau sistem antrean puskesmas, ceritanya hampir selalu mirip. Di laptop ngebut. Begitu naik ke VPS Rp150 ribuan sebulan, masih lancar. Masalah baru muncul di hari-H saat dipakai seratusan orang bersamaan: halaman mulai muter lama, log dipenuhi error `database is locked`, lalu ada teman yang nyeletuk, "ganti Postgres aja."
+Kalau kamu pernah bikin aplikasi lokal seperti absensi sekolah, kasir warung, PPDB, atau sistem antrean puskesmas, ceritanya hampir selalu mirip. Di laptop ngebut. Begitu naik ke VPS Rp60–100 ribuan sebulan, masih lancar. Masalah baru muncul di hari-H saat dipakai seratusan orang bersamaan: halaman mulai muter lama, log dipenuhi error `database is locked`, lalu ada teman yang nyeletuk, "ganti Postgres aja."
 
 Saran itu tidak sepenuhnya salah, tapi sering terlalu cepat diambil. Postgres itu proses server tersendiri: butuh alokasi RAM sendiri, perlu dikonfigurasi dan dirawat, dan kalau pakai layanan managed (Supabase, Neon, RDS) biayanya langsung pakai dolar. Padahal aplikasimu masih jalan di satu VPS dengan satu file SQLite, yang kalau mau backup tinggal copy file. Sayang kalau harus pindah hanya karena satu masalah yang sebenarnya bisa dibereskan di arsitektur aplikasinya.
 
