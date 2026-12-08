@@ -15,7 +15,7 @@ Mau tidak mau aplikasi ini harus ditaruh di server (VPS) supaya bisa dibuka dari
 
 Di [fondasi](https://github.com/maulanashalihin/fondasi) (Go) dan [fondasi-rust](https://github.com/maulanashalihin/fondasi-rust) (Rust), urusan pindah dari `localhost` ke server tidak dijawab dengan dokumentasi panjang untuk dihafal. Di dalam repo sudah ada folder [`prompts/`](https://github.com/maulanashalihin/fondasi-rust/tree/main/prompts) berisi enam file instruksi siap pakai untuk AI agent.
 
-Tugasmu sederhana: **tinggal mention file prompt-nya ke AI agent** (misalnya `@prompts/deploy-systemd.md`), lalu jawab pertanyaan yang muncul. Semua langkah teknisnya berjalan otomatis—dari menyiapkan server kosong sampai mengecek aplikasinya benar-benar hidup di internet—**tanpa perlu kamu hafalkan satu perintah pun.**
+Tugasmu sederhana: **tinggal mention file prompt-nya ke AI agent** (misalnya [`@prompts/deploy-systemd.md`](https://github.com/maulanashalihin/fondasi/blob/main/prompts/deploy-systemd.md)), lalu jawab pertanyaan yang muncul. Semua langkah teknisnya berjalan otomatis—dari menyiapkan server kosong sampai mengecek aplikasinya benar-benar hidup di internet—**tanpa perlu kamu hafalkan satu perintah pun.**
 
 ## 1. Baru pertama kali deploy Go atau Rust? Justru jauh lebih ringkas daripada PHP
 
@@ -54,7 +54,7 @@ Semua detail teknis yang dijelaskan di bagian-bagian berikut adalah apa yang **o
 
 ## 3. Yang ditanyakan agent sebelum mulai
 
-Kamu cukup mention `@prompts/deploy-systemd.md` (atau `@prompts/deploy-docker.md`) ke AI agent—atau tempel isinya kalau agent tidak mendukung mention. Agent akan meminta **enam data awal** untuk mengisi placeholder di bagian atas prompt:
+Kamu cukup mention [`@prompts/deploy-systemd.md`](https://github.com/maulanashalihin/fondasi/blob/main/prompts/deploy-systemd.md) (atau [`@prompts/deploy-docker.md`](https://github.com/maulanashalihin/fondasi/blob/main/prompts/deploy-docker.md)) ke AI agent—atau tempel isinya kalau agent tidak mendukung mention. Agent akan meminta **enam data awal** untuk mengisi placeholder di bagian atas prompt:
 
 1. **Nama app** — samakan dengan nama folder repo, huruf kecil semua (misalnya `kasir-warung`).
 2. **Alamat SSH** — format `USER@IP` dari penyedia VPS kamu (misalnya `root@203.0.113.5`).
@@ -123,7 +123,7 @@ Di sinilah kamu memilih salah satu dari dua prompt HTTPS. Keduanya juga otomatis
 
 Kalau domainmu dikelola di Cloudflare, ini pilihan yang paling disarankan. Kamu tidak perlu meng-install web server tambahan atau mengutak-atik file config reverse proxy di dalam VPS—cukup jadikan Cloudflare proxy sebagai pintu depan. Karena tidak ada reverse proxy lokal di antara Cloudflare dan aplikasimu, jalur request berkurang satu layer sehingga respons terasa lebih cepat.
 
-Yang perlu kamu siapkan cuma satu API token dari dashboard Cloudflare (`dash.cloudflare.com/profile/api-tokens`, pakai template **"Edit zone DNS"** dan pastikan izin `Zone → DNS → Edit` serta `Zone → Read` aktif). Setelah itu, cukup **mention `@prompts/setup-cloudflare.md`** ke AI agent dan berikan empat detail yang diminta (`CLOUDFLARE_API_TOKEN`, `your-domain.com`, `SERVER_IP`, serta `APP_PORT` dari `deploy.env`).
+Yang perlu kamu siapkan cuma satu API token dari dashboard Cloudflare (`dash.cloudflare.com/profile/api-tokens`, pakai template **"Edit zone DNS"** dan pastikan izin `Zone → DNS → Edit` serta `Zone → Read` aktif). Setelah itu, cukup **mention [`@prompts/setup-cloudflare.md`](https://github.com/maulanashalihin/fondasi/blob/main/prompts/setup-cloudflare.md)** ke AI agent dan berikan empat detail yang diminta (`CLOUDFLARE_API_TOKEN`, `your-domain.com`, `SERVER_IP`, serta `APP_PORT` dari `deploy.env`).
 
 Begitu kamu mention, agent langsung mengerjakan semuanya secara otomatis lewat API Cloudflare dan server VPS:
 
@@ -149,7 +149,7 @@ Caddy otomatis mengurus sertifikat Let's Encrypt dan memperpanjangnya sendiri. S
 
 Kekhawatiran terbesar orang yang baru pertama kali punya aplikasi online biasanya saat mau update: *"Kalau habis update malah error, aplikasi yang sedang dipakai orang langsung mati dong?"*
 
-Di Fondasi, tiap kali selesai push kode baru ke GitHub, kamu cukup **mention `@prompts/update-systemd.md` atau `@prompts/update-docker.md`** ke AI agent. Tidak ada data yang perlu diisi ulang karena agent otomatis membaca `deploy.env`. Total prosesnya **1–3 menit**, dengan jeda aplikasi berhenti sekitar **1 menit** saat menukar file program (agent akan memberi tahu sebelum service dimatikan).
+Di Fondasi, tiap kali selesai push kode baru ke GitHub, kamu cukup **mention [`@prompts/update-systemd.md`](https://github.com/maulanashalihin/fondasi/blob/main/prompts/update-systemd.md) atau [`@prompts/update-docker.md`](https://github.com/maulanashalihin/fondasi/blob/main/prompts/update-docker.md)** ke AI agent. Tidak ada data yang perlu diisi ulang karena agent otomatis membaca `deploy.env`. Total prosesnya **1–3 menit**, dengan jeda aplikasi berhenti sekitar **1 menit** saat menukar file program (agent akan memberi tahu sebelum service dimatikan).
 
 Kenapa proses update ini aman? Karena prompt-nya memaksa agent menjalankan empat aturan yang lahir dari masalah nyata di produksi:
 
@@ -180,12 +180,12 @@ Selama aplikasimu masih berjalan di satu VPS, alur enam prompt ini sudah lebih d
 
 ### Checklist deploy pertama
 
-- [ ] Pilih jalur pemula: mention `@prompts/deploy-systemd.md` ke AI agent (1–3 menit, tanpa install Go/Rust/Docker di VPS)
+- [ ] Pilih jalur pemula: mention [`@prompts/deploy-systemd.md`](https://github.com/maulanashalihin/fondasi/blob/main/prompts/deploy-systemd.md) ke AI agent (1–3 menit, tanpa install Go/Rust/Docker di VPS)
 - [ ] Berikan enam data awal saat diminta: nama app (huruf kecil), `USER@IP` SSH, repo GitHub, domain (atau `none`), path `/opt/nama-app`, dan port
 - [ ] Siapkan dua jawaban wajib: domain asli (`https://...`) dan driver email (`smtp`, `resend`, atau `cloudflare`) beserta kredensialnya
 - [ ] Biarkan agent mengerjakan seluruh setup otomatis, lalu tunggu laporan verifikasi (`/healthz` 200 dan `md5sum` cocok)
-- [ ] Pasang HTTPS: cukup mention `@prompts/setup-cloudflare.md` (disarankan, lebih simpel tanpa config reverse proxy di VPS) atau `@prompts/setup-caddy.md` (alternatif kalau domain tidak memakai Cloudflare)
+- [ ] Pasang HTTPS: cukup mention [`@prompts/setup-cloudflare.md`](https://github.com/maulanashalihin/fondasi/blob/main/prompts/setup-cloudflare.md) (disarankan, lebih simpel tanpa config reverse proxy di VPS) atau [`@prompts/setup-caddy.md`](https://github.com/maulanashalihin/fondasi/blob/main/prompts/setup-caddy.md) (alternatif kalau domain tidak memakai Cloudflare)
 - [ ] Pilih mode backup (`none`, `file`, atau `s3`)—pakai `s3` untuk data yang tidak boleh hilang
-- [ ] Setiap habis push perubahan baru, cukup mention `@prompts/update-systemd.md` atau `@prompts/update-docker.md`—tanpa edit dan tanpa hafalan perintah apa pun
+- [ ] Setiap habis push perubahan baru, cukup mention [`@prompts/update-systemd.md`](https://github.com/maulanashalihin/fondasi/blob/main/prompts/update-systemd.md) atau [`@prompts/update-docker.md`](https://github.com/maulanashalihin/fondasi/blob/main/prompts/update-docker.md)—tanpa edit dan tanpa hafalan perintah apa pun
 
 Keenam file prompt lengkapnya bisa langsung dilihat di folder [`prompts/`](https://github.com/maulanashalihin/fondasi-rust/tree/main/prompts) pada repo [fondasi-rust](https://github.com/maulanashalihin/fondasi-rust) maupun [fondasi](https://github.com/maulanashalihin/fondasi) (Go).
