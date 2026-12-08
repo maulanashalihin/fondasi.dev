@@ -63,12 +63,9 @@ Kamu cukup mention [`@prompts/deploy-systemd.md`](https://github.com/maulanashal
 5. **Path instalasi** — tempat menaruh aplikasi di VPS (biasanya `/opt/kasir-warung`).
 6. **Port host** — nomor port aplikasi di server (misalnya `8085`).
 
-Setelah data awal lengkap dan agent mulai bekerja, ia tidak akan jalan terus sendirian. Agent sengaja diprogram untuk berhenti dan menanyakan **dua hal wajib** ini kepadamu:
+Setelah data awal lengkap dan agent mulai bekerja, ia tidak akan jalan terus sendirian. Agent sengaja diprogram untuk berhenti dan menanyakan **satu hal wajib** ini kepadamu:
 
-1. **Domain aslimu (`https://...`) atau `none`** — kalau belum punya domain, sementara aplikasi bisa dibuka lewat `http://IP:port`.
-2. **Layanan pengirim email** (`smtp`, `resend`, atau `cloudflare`) beserta username/password atau API key-nya — dibutuhkan untuk fitur seperti verifikasi akun atau reset password.
-
-Kenapa agent dilarang menebak dua hal ini? Karena mode produksi (`APP_ENV=prod`) menolak jalan dengan setelan asal-asalan. Di `fondasi-rust`, server bahkan langsung menolak menyala kalau pengirim email masih disetel ke mode cetak log (`EMAIL_DRIVER=log`) atau alamat webnya masih `localhost`. Kalau kamu memang baru sekadar mau demo internal tanpa domain dan tanpa email asli, itu tetap bisa dijalankan dengan `APP_ENV=dev` dan verifikasi email dimatikan—tetapi agent akan memberi peringatan bahwa kondisi itu belum layak untuk dibuka ke publik.
+**Domain aslimu (`https://...`) atau `none`** — kalau belum punya domain, sementara aplikasi bisa dibuka lewat `http://IP:port`.
 
 Setelah deploy pertama sukses, agent menyimpan catatan kecil bernama `deploy.env` di folder project lokalmu (sudah masuk `.gitignore`, jadi tidak ikut naik ke GitHub maupun ke server). Isinya lima baris seperti ini:
 
@@ -182,7 +179,7 @@ Selama aplikasimu masih berjalan di satu VPS, alur enam prompt ini sudah lebih d
 
 - [ ] Pilih jalur pemula: mention [`@prompts/deploy-systemd.md`](https://github.com/maulanashalihin/fondasi/blob/main/prompts/deploy-systemd.md) ke AI agent (1–3 menit, tanpa install Go/Rust/Docker di VPS)
 - [ ] Berikan enam data awal saat diminta: nama app (huruf kecil), `USER@IP` SSH, repo GitHub, domain (atau `none`), path `/opt/nama-app`, dan port
-- [ ] Siapkan dua jawaban wajib: domain asli (`https://...`) dan driver email (`smtp`, `resend`, atau `cloudflare`) beserta kredensialnya
+- [ ] Siapkan satu jawaban wajib: domain asli (`https://...`)
 - [ ] Biarkan agent mengerjakan seluruh setup otomatis, lalu tunggu laporan verifikasi (`/healthz` 200 dan `md5sum` cocok)
 - [ ] Pasang HTTPS: cukup mention [`@prompts/setup-cloudflare.md`](https://github.com/maulanashalihin/fondasi/blob/main/prompts/setup-cloudflare.md) (disarankan, lebih simpel tanpa config reverse proxy di VPS) atau [`@prompts/setup-caddy.md`](https://github.com/maulanashalihin/fondasi/blob/main/prompts/setup-caddy.md) (alternatif kalau domain tidak memakai Cloudflare)
 - [ ] Pilih mode backup (`none`, `file`, atau `s3`)—pakai `s3` untuk data yang tidak boleh hilang
