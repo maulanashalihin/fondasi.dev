@@ -10,7 +10,16 @@ relatedProject: "fondasi-rust"
 
 Rust developers with full disks generally meet three tools: stock `cargo`, [`huacnlee/cargo`](https://huacnlee.github.io/cargo/) (a fork that promises to keep `target/` small on its own), and [`Forge`](https://forge.prismsdk.dev/) (a from-scratch codegen backend plus shared build store — see also our [Forge deep-dive](/guides/en/testing-forge-zero-llvm-rust-backend)). All three claim to be drop-in. All three publish impressive numbers. We stopped reading landing pages and measured instead: same machines, same projects, `rm -rf target`, stopwatch running.
 
-> **The test beds.** Two real codebases on one Apple Silicon Mac. Project 1: `fondasi-rust` (Axum + SQLite + Askama/HTMX web app). Project 2: `laravel-rust-skeleton` (a Laravel-style Rust app with local path dependencies on a framework checkout — bigger, ~2.9 GB fresh `target/`). Tools: stock `cargo 1.100.1`, `huacnlee/cargo 0.103.0-2` (binary downloaded from GitHub releases, checksum-verified, run from `/tmp` so it never touched the real toolchain), and `forge v0.1.10` (updated mid-research from v0.1.6 via `forge self-update`). Timing: wall seconds per build via `/usr/bin/time -p`; disk via `du -sh`. Every source edit below was reverted with `git checkout` after each run.
+> **The test beds.** Two real codebases, one Apple Silicon Mac.
+>
+> |  | Project 1 | Project 2 |
+> |---|---|---|
+> | Codebase | `fondasi-rust` — Axum + SQLite + Askama/HTMX web app | `laravel-rust-skeleton` — Laravel-style Rust app with local path dependencies on a framework checkout |
+> | Fresh `target/` | ~1.3 GB | ~2.9 GB |
+>
+> Tools: stock `cargo 1.100.1`, `huacnlee/cargo 0.103.0-2` (release binary, checksum-verified, run from `/tmp` so the real toolchain was never touched), and `forge v0.1.10` (updated mid-research from v0.1.6 via `forge self-update`).
+>
+> Timing: wall seconds per build via `/usr/bin/time -p`; disk via `du -sh`. Every source edit was reverted with `git checkout` after each run.
 
 ## Round 1: cold dev build, one project
 
@@ -99,3 +108,5 @@ Three more honest footnotes from the lab notebook:
 | Zero surprises | **cargo** | No proxies, no daemons, no second compiler; you pay in gigabytes and minutes |
 
 Our setup, for the record: both. huacnlee owns the disk problem (it is the only tool that actually shrinks `target/`), Forge owns the speed problem — with its store moved onto the project volume and `cargo` kept as the fallback for anything that smells off. Measure your own repo; the commands are all above.
+
+> **Update — author's setup today.** After this research I standardized on huacnlee for every Rust project: it is now the system `cargo`, all `target/` folders were wiped (~25 GB reclaimed across 14 checkouts), and Forge was fully uninstalled (`~/.forge`, 3.4 GB, gone). The tables above stand as measured — speed still belongs to Forge — but for day-to-day work on a full disk, huacnlee's trade-off won.
