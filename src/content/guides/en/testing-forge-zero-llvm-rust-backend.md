@@ -8,7 +8,9 @@ featured: true
 relatedProject: "fondasi-rust"
 ---
 
-Every Rust developer knows the pains by heart: CI builds that burn minutes and money, a `target/` directory eating gigabytes per checkout, cross-compiling to Linux musl as a weekend project, and a toolbox of plugins (`cargo-watch`, `nextest`, `bloat`, `audit`…) to install and maintain. [Forge](https://forge.prismsdk.dev/) claims to fix all of it with one binary: a from-scratch Rust codegen backend with zero LLVM, a content-addressed build store, and the side tools built in. Same `Cargo.toml`, same `Cargo.lock`, same commands — `forge build --release` where you used to type `cargo`.
+> **Update (2026-12-11): what the sequel changed.** We re-tested Forge head-to-head against stock cargo and [huacnlee/cargo](https://huacnlee.github.io/cargo/) on two real projects — [full results here](/guides/en/rust-target-4gb-cargo-fork-50mb). Three corrections to this guide: (1) the "zero LLVM" headline describes Forge's codegen path, not its binary — the backend `.dylib` links `libLLVM` 23.1.5 for the fallback path; (2) Forge used the *most* total disk in our two-project test (~7.0 GB — every artifact stored twice, `target/` + store), and store reuse across projects can be zero when profiles differ; (3) our daily setup has since changed — huacnlee is now the system cargo and the Forge-built binary no longer serves production. Every measurement below still stands as measured.
+
+Every Rust developer knows the pains by heart: CI builds that burn minutes and money, a `target/` directory eating gigabytes per checkout, cross-compiling to Linux musl as a weekend project, and a toolbox of plugins (`cargo-watch`, `nextest`, `bloat`, `audit`…) to install and maintain. [Forge](https://forge.prismsdk.dev/) claims to fix all of it with one binary: a from-scratch Rust codegen backend — marketed as zero-LLVM, though as our [follow-up found](/guides/en/rust-target-4gb-cargo-fork-50mb#caught-red-handed-zero-llvm), that describes the codegen path rather than the binary, which links libLLVM for its fallback — a content-addressed build store, and the side tools built in. Same `Cargo.toml`, same `Cargo.lock`, same commands — `forge build --release` where you used to type `cargo`.
 
 We benchmarked every claim on [`fondasi-rust`](/projects/fondasi-rust), deployed the Forge-built binary to production, and then did the part most reviews skip: we read Forge's *own* benchmark docs to check what the landing page leaves out. Here is the pain-by-pain report — the wins, the caveats, and the full data.
 
@@ -39,6 +41,8 @@ Zero `forge: warning:` fallback lines in every build. The gains direction-match 
 ## Pain 2: every checkout rebuilds the world
 
 A second git worktree means a second `target/` dir and a full rebuild — on our machine, 22+ seconds of déjà vu. Forge's shared store (`~/.forge/store`) reuses compiled crates across checkouts: our fresh worktree with an empty target dir rebuilt in **5.9s**, with 207 of 208 units served from the store and zero extra disk. If you live in worktrees or bisect across branches, this alone is worth the install.
+
+One scoping note from our [follow-up](https://fondasi.dev/guides/en/rust-target-4gb-cargo-fork-50mb/): store reuse is keyed on the full profile, so a second *project* with a different dev profile got `0 units from the store` — and total disk for two projects was the highest of the three tools tested (~7.0 GB, `target/` + store duplicated, worse when the store sits on another volume and reflink clones are disabled). Same checkout, same profile: the 5.9s above. Different project, different profile: expect a cold start.
 
 ## Pain 3: shipping small binaries and Linux images is work
 
@@ -108,12 +112,15 @@ Promising projects deserve honest data — including about our own testing:
 1. The giant ratios on the landing page (42× worktrees, 3.1× CPU) come from micro-benchmarks plus warm caches — real codebases see our table above: meaningful, not miraculous.
 2. The runtime story (−21% to −28% faster binaries) is unproven as a general claim: Forge's own ten-program table averages ~1.07x *slower* than LLVM, with wins in specific workloads (see the full table above). Our app is SQLite- and network-bound, so compiler codegen likely lands in the noise.
 3. Our sample was one app on one machine; it is now two sibling apps on one machine. Build numbers vary with dependency shape (LLVM-heavy crates benefit Forge most — compare our −24% macOS binary against slugpost's −1.8% Linux binary), and your mileage will too. Treat our tables as two data points, not a universal constant.
+4. Updating Forge can wipe its store: our `v0.1.6 → v0.1.10` upgrade migrated the store format (SHA-256 → BLAKE3 `v2`), leaving 1.3 GB of dead `v1` files awaiting GC and forcing a cold rebuild. Budget one cold build after major updates.
 
-## Why it is already serving our production
+## Why it served our production — and what changed since
 
 Because the risk was capped: atomic-swap deploy, hash verified at every step, previous binary kept as one-command rollback. The full write path through Cloudflare — register with argon2 hashing, session login, HTMX writes — behaved identically to LLVM, with zero fallback warnings across 207 compiled units.
 
 That paragraph has since graduated from observation to procedure: the Forge-built binary now ships through a hash-verified update flow (local md5 = staged md5 = installed md5, `/healthz` 200, hashed-asset URLs all 200, pre-update DB backup retained), and the argon2 path it exercises is differentially proven — same params, same password verifying, on both backends (see L3 above). The repo contract accepts `forge test`/`forge clippy` as gate equivalents alongside cargo, with any fallback warning a reportable event.
+
+That setup has since been retired: after the [two-project comparison](/guides/en/rust-target-4gb-cargo-fork-50mb), huacnlee became the daily driver (smallest disk footprint) and the Forge installation was removed. The Forge numbers above remain valid measurements — speed still belongs to Forge — but the production binary it produced no longer serves traffic.
 
 ## What we're watching next
 
