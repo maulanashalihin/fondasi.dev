@@ -9,16 +9,34 @@ const fontFiles = [
   './src/assets/fonts/JetBrainsMono-Bold.ttf',
 ];
 
+/** Clamp description to ~2 lines at 27px so the card stays scannable
+ *  and never collides with the baked footer divider. */
+function clampDescription(text: string, max = 140): string {
+  const oneLine = text.replace(/\s+/g, ' ').trim();
+  if (oneLine.length <= max) return oneLine;
+  const cut = oneLine.slice(0, max);
+  const lastSpace = cut.lastIndexOf(' ');
+  const clipped = cut.slice(0, lastSpace > 80 ? lastSpace : max).trimEnd();
+  return `${clipped.replace(/[,;:.—-]+$/, '').trimEnd()}…`;
+}
+
+/** Shrink long titles so they never blow out the 1200×630 frame. */
+function titleSize(title: string): number {
+  if (title.length <= 52) return 66;
+  if (title.length <= 78) return 58;
+  return 50;
+}
+
 const pages: Record<string, { title: string; description: string }> = {
   default: {
-    title: 'fondasi.dev — Code is cheap. Speed and security aren’t.',
+    title: 'Code is cheap. Speed and security aren’t.',
     description:
       'Notes and deep-dives on web performance, security engineering, and how resilient systems are built.',
   },
   guides: {
     title: 'Guides & Deep-Dives',
     description:
-      'Practical explanations of why web systems slow down or leak — and how to build them cleanly from the ground up.',
+      'Why web systems slow down or leak — and how to build them cleanly from the ground up.',
   },
   projects: {
     title: 'Open-Source Tools',
@@ -40,17 +58,35 @@ export const { getStaticPaths, GET } = await OGImageRoute({
 
   getImageOptions: (_path, page) => ({
     title: page.title,
-    description: page.description,
+    description: clampDescription(page.description),
     fonts: fontFiles,
     font: {
-      title: { families: ['Inter'], weight: 'Bold', size: 72 },
-      description: { families: ['Inter'], color: [148, 163, 184], size: 36 },
+      title: {
+        families: ['Inter'],
+        weight: 'Bold',
+        size: titleSize(page.title),
+        lineHeight: 1.08,
+      },
+      description: {
+        families: ['Inter'],
+        weight: 'Normal',
+        color: [148, 163, 184],
+        size: 27,
+        lineHeight: 1.55,
+      },
+    },
+    logo: {
+      path: './src/assets/og/og-logo.png',
+      size: [330],
     },
     bgGradient: [
+      [13, 20, 32],
       [9, 12, 16],
-      [15, 20, 28],
     ],
-    border: { color: [16, 185, 129], width: 12, side: 'inline-start' },
-    padding: 80,
+    bgImage: {
+      path: './src/assets/og/og-bg.png',
+      fit: 'fill',
+    },
+    padding: 72,
   }),
 });
