@@ -1,5 +1,5 @@
 ---
-title: "Cargo vs Its Forks: We Deleted target/ and Timed Everything"
+title: "Your Rust target/ Is 4 GB. Use This Cargo Fork and Keep It Under 50 MB"
 description: "Stock Cargo, huacnlee/cargo, and Forge put through the same workflow on two real projects: cold builds, 5x dev + 2x release loops, cross-project cache sharing, and twin boilerplate projects. Measured numbers, one false marketing claim caught red-handed, and a verdict matrix."
 category: "performance"
 publishedAt: "2026-12-11"
