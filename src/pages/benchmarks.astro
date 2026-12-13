@@ -11,6 +11,8 @@ import {
   dulakMapping,
   decisions,
 } from '../data/benchmarks';
+import BenchRace from '../components/BenchRace.astro';
+import { benchSeries, benchFrames } from '../data/benchRace';
 ---
 
 <BaseLayout
@@ -34,6 +36,28 @@ import {
         <a href="#decision" class="btn btn-primary">Skip to the decision guide &rarr;</a>
         <a href="#methodology" class="btn btn-secondary">Methodology</a>
         <a href="/laravel-benchmark" class="btn btn-secondary">Laravel Comparison &rarr;</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="tldr">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <p class="section-kicker">TL;DR</p>
+          <h2 class="section-title">The race in one picture</h2>
+        </div>
+        <a href="#methodology" class="section-link">How it was measured &rarr;</a>
+      </div>
+      <div class="prose" style="margin: 0; max-width: 920px;">
+        <BenchRace series={benchSeries} frames={benchFrames} />
+        <p style="color: var(--text-muted); font-size: 0.92rem;">
+          Same tables as below, animated — the top group is this page's SQLite starters,
+          the bottom group is the Laravel-on-Postgres bench for direct comparison.
+          Among SQLite starters, Rust leads SSR renders and Dulak leads writes.
+          Full methodology and row-by-row caveats follow below, and the Laravel tables
+          live on the <a href="/laravel-benchmark">Laravel Comparison</a> page.
+        </p>
       </div>
     </div>
   </section>

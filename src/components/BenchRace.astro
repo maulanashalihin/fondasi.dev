@@ -352,11 +352,14 @@ const seriesLabels = Object.fromEntries(series.map((s) => [s.key, s.label]));
     transform: scaleX(0);
   }
   @media (max-width: 640px) {
-    .bench-row { grid-template-columns: 92px 1fr 88px; gap: 0.6rem; }
+    /* Value unit ("k rps") is hidden here, so the value column only needs
+       room for the digits (~35px) — every px beyond that is dead space
+       taken from the track on the right. */
+    .bench-row { grid-template-columns: 88px 1fr 50px; gap: 0.5rem; }
     .bench-name { font-size: 0.74rem; }
     .bench-value { font-size: 0.85rem; }
     .bench-unit { display: none; }
-    .bench-race { padding: 1.1rem 1rem 1rem; }
+    .bench-race { padding: 1.05rem 0.85rem 0.95rem; }
   }
   @media (prefers-reduced-motion: reduce) {
     .bench-fill { transition: none; }
