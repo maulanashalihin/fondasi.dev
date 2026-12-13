@@ -114,6 +114,10 @@ const guides = (await getCollection('guides')).sort(
           </a>
         ))}
       </div>
+
+      <div style="display: flex; justify-content: center; margin-top: 2rem;">
+        <a href="/guides" class="btn btn-secondary">View all guides ({guides.length}) &rarr;</a>
+      </div>
     </div>
   </section>
 
