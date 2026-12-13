@@ -38,6 +38,11 @@ const pages: Record<string, { title: string; description: string }> = {
     description:
       'Why web systems slow down or leak — and how to build them cleanly from the ground up.',
   },
+  benchmarks: {
+    title: 'Starter Benchmarks',
+    description:
+      'Measured numbers for fondasi-go, fondasi-rust, and dulak — pick the right starter.',
+  },
   projects: {
     title: 'Open-Source Tools',
     description: 'Compact, production-ready starters and tools — boring architecture that scales.',

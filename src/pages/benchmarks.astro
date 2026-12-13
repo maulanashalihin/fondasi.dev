@@ -1,0 +1,265 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import {
+  measuredOn,
+  benchMethod,
+  runtimeRows,
+  buildRows,
+  dxRows,
+  frontendRows,
+  opsRows,
+  dulakMapping,
+  decisions,
+} from '../data/benchmarks';
+---
+
+<BaseLayout
+  title="Starter Benchmarks — fondasi.dev"
+  description="Head-to-head numbers for fondasi-go, fondasi-rust, and dulak: runtime throughput, build times, DX, frontend fit, and ops — so new builders pick the right starter."
+  ogImage="/og/default.png"
+>
+  <section class="page-hero">
+    <div class="container">
+      <p class="section-kicker">Starter Benchmarks</p>
+      <h1>Which starter should you pick?</h1>
+      <p>
+        Same philosophy — one process, one SQLite file, secure on day one — three different tradeoffs.
+        All numbers below were measured same-day on one box, including a pure-HTTP+DB harness
+        with identical semantics on all three (Dulak's copy lived in the working tree only and was reverted after).
+      </p>
+      <p style="margin-top: 1rem; font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-dim);">
+        {measuredOn} · Go vs Rust numbers from Dec 2026 repo READMEs
+      </p>
+      <div class="cta-row" style="margin-top: 1.5rem;">
+        <a href="#decision" class="btn btn-primary">Skip to the decision guide &rarr;</a>
+        <a href="#methodology" class="btn btn-secondary">Methodology</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="methodology">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <p class="section-kicker">How these were measured</p>
+          <h2 class="section-title">Methodology</h2>
+        </div>
+      </div>
+      <div class="prose" style="margin: 0; max-width: 780px;">
+        <p>{benchMethod}</p>
+        <ul>
+          <li><strong>Load tool:</strong> <code>wrk -t4 -c100 -d10s</code> per endpoint, same box back-to-back. Numbers move run to run on a laptop — read deltas, not absolutes.</li>
+          <li><strong>Writes are count-verified:</strong> inserts/s cross-checked against the row-count delta, not just HTTP 201s.</li>
+          <li><strong>Dulak needed no committed changes:</strong> <code>GET/POST /bench/notes</code> lived in the working tree only (mirroring both <code>ENABLE_BENCH</code> harnesses), ran once, and was reverted — <code>git status</code> clean in all three repos afterwards. The only env knobs were <code>RATE_LIMIT_*_MAX</code> and stock config.</li>
+          <li><strong>Login is latency, not rps:</strong> Argon2id is intentionally CPU-heavy. Racing logins per second would reward weaker hashing — we don't do that here.</li>
+        </ul>
+      </div>
+      <div class="prose" style="margin: 2rem 0 0; max-width: 920px;">
+        <h3 style="font-size: 1.05rem;">Endpoint mapping (what was actually hit)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>What</th><th>fondasi-go / rust</th><th>dulak</th><th>Auth</th></tr>
+            </thead>
+            <tbody>
+              {dulakMapping.map((row) => (
+                <tr>
+                  <td><strong>{row.what}</strong></td>
+                  <td><code>{row.fondasi}</code></td>
+                  <td><code>{row.dulak}</code></td>
+                  <td>{row.needsAuth ? 'cookie' : 'no'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="runtime">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <p class="section-kicker">Throughput</p>
+          <h2 class="section-title">Runtime benchmark</h2>
+        </div>
+        <span class="section-link">All three measured same-day, same box</span>
+      </div>
+      <div class="prose" style="margin: 0; max-width: 920px;">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Endpoint</th><th>fondasi-go</th><th>fondasi-rust</th><th>dulak</th></tr>
+            </thead>
+            <tbody>
+              {runtimeRows.map((row) => (
+                <tr>
+                  <td><code>{row.endpoint}</code>{row.note && <><br /><span style="color: var(--text-dim); font-size: 0.82rem;">{row.note}</span></>}</td>
+                  <td><strong>{row.go}</strong></td>
+                  <td><strong>{row.rust}</strong></td>
+                  <td style="color: var(--text-dim);">{row.dulak}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p style="color: var(--text-muted); font-size: 0.92rem;">
+          Takeaway: the one workload with identical semantics — <code>/bench/notes</code> — separates the
+          stacks cleanly on writes (bun:sqlite ~22k/s, rusqlite writer ~18k/s, pure-Go SQLite ~8k/s, each with
+          its own shipped pragmas) while reads land at 80k+ for Go/Rust and ~41k for single-threaded Bun.
+          Full-page SSR favors Askama (Rust, ~93k) over templ (Go, ~41k) and React in-process SSR (Dulak, ~37–49k).
+          Authed-page and static rows have different shapes per starter — read them as page cost, with the mapping
+          table above as the legend. Dulak re-runs swung ±30% on some endpoints while macOS Spotlight/dasd worked
+          in the background, so cross-starter gaps smaller than that are noise.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="build">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <p class="section-kicker">Ship weight</p>
+          <h2 class="section-title">Build &amp; artifact</h2>
+        </div>
+      </div>
+      <div class="prose" style="margin: 0; max-width: 920px;">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th></th><th>fondasi-go</th><th>fondasi-rust</th><th>dulak</th></tr>
+            </thead>
+            <tbody>
+              {buildRows.map((row) => (
+                <tr>
+                  <td><strong>{row.endpoint}</strong></td>
+                  <td>{row.go}</td>
+                  <td>{row.rust}</td>
+                  <td>{row.dulak}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="dx">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <p class="section-kicker">For new builders</p>
+          <h2 class="section-title">Developer experience</h2>
+        </div>
+      </div>
+      <div class="prose" style="margin: 0; max-width: 920px;">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th></th><th>fondasi-go</th><th>fondasi-rust</th><th>dulak</th></tr>
+            </thead>
+            <tbody>
+              {dxRows.map((row) => (
+                <tr>
+                  <td><strong>{row.criterion}</strong></td>
+                  <td>{row.go}</td>
+                  <td>{row.rust}</td>
+                  <td>{row.dulak}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="frontend">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <p class="section-kicker">Product fit</p>
+          <h2 class="section-title">Frontend &amp; features</h2>
+        </div>
+        <span class="section-link">This decides more than rps</span>
+      </div>
+      <div class="prose" style="margin: 0; max-width: 920px;">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th></th><th>fondasi-go</th><th>fondasi-rust</th><th>dulak</th></tr>
+            </thead>
+            <tbody>
+              {frontendRows.map((row) => (
+                <tr>
+                  <td><strong>{row.criterion}</strong></td>
+                  <td>{row.go}</td>
+                  <td>{row.rust}</td>
+                  <td>{row.dulak}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="ops">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <p class="section-kicker">Day-two reality</p>
+          <h2 class="section-title">Ops &amp; security parity</h2>
+        </div>
+      </div>
+      <div class="prose" style="margin: 0; max-width: 920px;">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th></th><th>fondasi-go</th><th>fondasi-rust</th><th>dulak</th></tr>
+            </thead>
+            <tbody>
+              {opsRows.map((row) => (
+                <tr>
+                  <td><strong>{row.criterion}</strong></td>
+                  <td>{row.go}</td>
+                  <td>{row.rust}</td>
+                  <td>{row.dulak}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="decision">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <p class="section-kicker">No total score — pick by constraint</p>
+          <h2 class="section-title">Decision guide</h2>
+        </div>
+        <a href="/projects" class="section-link">Compare the projects &rarr;</a>
+      </div>
+      <div class="grid-3">
+        {decisions.map((d, i) => (
+          <article class="card offer-card">
+            <span class="card-index">0{i + 1} / {d.pick}</span>
+            <h3>{d.when}</h3>
+            <p>{d.detail}</p>
+            <div class="project-links">
+              <a href={`/projects/${d.pick === 'dulak' ? 'dulak' : d.pick === 'fondasi-go' ? 'fondasi-go' : 'fondasi-rust'}`}>Details &rarr;</a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+</BaseLayout>
