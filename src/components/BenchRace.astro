@@ -1,0 +1,365 @@
+---
+/**
+ * BenchRace — animated benchmark bars (ported from the Dulak site, adapted
+ * to fondasi.dev tokens so light/dark both work). Auto-cycles endpoints
+ * when visible; chips jump to a frame; pauses on hover/focus; static
+ * single frame under prefers-reduced-motion and without JS.
+ */
+interface Series {
+  key: string;
+  label: string;
+  color: string;
+  group?: string;
+}
+interface Frame {
+  chip: string;
+  label: string;
+  sub: string;
+  dec?: boolean;
+  unit?: string;
+  values: Record<string, number>;
+}
+interface Props {
+  series: Series[];
+  frames: Frame[];
+}
+const { series, frames } = Astro.props as Props;
+
+const fmt = (v: number, dec?: boolean) =>
+  dec || !Number.isInteger(v) ? v.toFixed(1) : String(Math.round(v));
+const first = frames[0]!;
+const maxFirst = Math.max(...series.map((s) => first.values[s.key] ?? 0));
+const winnerFirst = series.reduce(
+  (a, s) => ((first.values[s.key] ?? 0) > (first.values[a.key] ?? 0) ? s : a),
+  series[0]!,
+);
+const seriesKeys = series.map((s) => s.key);
+const seriesLabels = Object.fromEntries(series.map((s) => [s.key, s.label]));
+---
+
+<div class="bench-race" data-bench-race>
+  <div class="bench-head">
+    <div class="bench-legend">
+      {series.map((s) => (
+        <span class="bench-key"><span class="bench-dot" style={`background:${s.color}`}></span>{s.label}</span>
+      ))}
+    </div>
+    <span class="bench-lead" data-lead>
+      <span class="bench-dot" data-lead-dot style={`background:${winnerFirst.color}`}></span>
+      <span data-lead-text>{winnerFirst.label} leads</span>
+    </span>
+  </div>
+
+  <div class="bench-title-row">
+    <div>
+      <h3 class="bench-label" data-label>{first.label}</h3>
+      <p class="bench-sub" data-sub>{first.sub}</p>
+    </div>
+    <span class="bench-counter" data-counter>01 / {String(frames.length).padStart(2, "0")}</span>
+  </div>
+
+  {series.map((s, i) => (
+    <>
+      {(i === 0 || series[i - 1]?.group !== s.group) && s.group && (
+        <div class={`bench-group-label${i === 0 ? " first" : ""}`}>{s.group}</div>
+      )}
+      <div class="bench-row" data-row={s.key} style={`--series-color:${s.color}`}>
+        <span class="bench-name">{s.label}</span>
+        <div class="bench-track">
+          <div
+            class="bench-fill"
+            data-fill={s.key}
+            style={`width:${Math.max(4, ((first.values[s.key] ?? 0) / maxFirst) * 100)}%`}
+          ></div>
+        </div>
+        <span class="bench-value">
+          <span data-value={s.key}>{fmt(first.values[s.key] ?? 0, first.dec)}</span>
+          <span class="bench-unit" data-unit>{first.unit ?? "k rps"}</span>
+        </span>
+      </div>
+    </>
+  ))}
+
+  <div class="bench-chips" role="group" aria-label="Benchmark endpoint">
+    {frames.map((f, i) => (
+      <button
+        type="button"
+        class={`bench-chip${i === 0 ? " active" : ""}`}
+        data-chip={i}
+        aria-pressed={i === 0 ? "true" : "false"}
+      >{f.chip}</button>
+    ))}
+  </div>
+  <div class="bench-progress" aria-hidden="true"><div class="bench-progress-fill" data-progress></div></div>
+</div>
+
+<script define:vars={{ frames, seriesKeys, seriesLabels }}>
+  const root = document.querySelector("[data-bench-race]");
+  if (root) {
+    const DWELL = 3200;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const labelEl = root.querySelector("[data-label]");
+    const subEl = root.querySelector("[data-sub]");
+    const counterEl = root.querySelector("[data-counter]");
+    const leadText = root.querySelector("[data-lead-text]");
+    const leadDot = root.querySelector("[data-lead-dot]");
+    const progressEl = root.querySelector("[data-progress]");
+    const chips = Array.from(root.querySelectorAll("[data-chip]"));
+    const fills = {};
+    const values = {};
+    const units = {};
+    const rows = {};
+    seriesKeys.forEach((k) => {
+      fills[k] = root.querySelector(`[data-fill="${k}"]`);
+      values[k] = root.querySelector(`[data-value="${k}"]`);
+      units[k] = values[k].nextElementSibling;
+      rows[k] = root.querySelector(`[data-row="${k}"]`);
+    });
+
+    let current = 0;
+    let timer = null;
+    let progressAnim = null;
+    let running = false;
+
+    function countTo(el, to, dec) {
+      const from = Number(el.dataset.v || to);
+      el.dataset.v = to;
+      const fmtTo = (v) => (dec || !Number.isInteger(to) ? v.toFixed(1) : String(Math.round(v)));
+      if (reduced) { el.textContent = fmtTo(to); return; }
+      const t0 = performance.now();
+      const tick = (now) => {
+        const p = Math.min(1, (now - t0) / 900);
+        const eased = 1 - Math.pow(1 - p, 3);
+        el.textContent = fmtTo(from + (to - from) * eased);
+        if (p < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
+
+    function render(i) {
+      current = i;
+      const ep = frames[i];
+      const max = Math.max(...seriesKeys.map((k) => ep.values[k] ?? 0));
+      const winner = seriesKeys.reduce((a, k) => ((ep.values[k] ?? 0) > (ep.values[a] ?? 0) ? k : a), seriesKeys[0]);
+      labelEl.textContent = ep.label;
+      subEl.textContent = ep.sub;
+      counterEl.textContent = String(i + 1).padStart(2, "0") + " / " + String(frames.length).padStart(2, "0");
+      leadText.textContent = seriesLabels[winner] + " leads";
+      leadDot.style.background = rows[winner].style.getPropertyValue("--series-color");
+      seriesKeys.forEach((k) => {
+        fills[k].style.width = Math.max(4, ((ep.values[k] ?? 0) / max) * 100) + "%";
+        rows[k].classList.toggle("is-winner", k === winner);
+        countTo(values[k], ep.values[k] ?? 0, ep.dec);
+        units[k].textContent = ep.unit ?? "k rps";
+      });
+      chips.forEach((c, ci) => {
+        const on = ci === i;
+        c.classList.toggle("active", on);
+        c.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+    }
+
+    function startProgress() {
+      if (reduced || !progressEl) return;
+      if (progressAnim) progressAnim.cancel();
+      progressAnim = progressEl.animate(
+        [{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }],
+        { duration: DWELL, easing: "linear" }
+      );
+    }
+
+    function advance() {
+      render((current + 1) % frames.length);
+      startProgress();
+    }
+
+    function cycle() {
+      stop();
+      if (!running || reduced) return;
+      timer = setInterval(advance, DWELL);
+      startProgress();
+    }
+
+    function stop() {
+      if (timer) clearInterval(timer);
+      timer = null;
+      if (progressAnim) progressAnim.cancel();
+    }
+
+    chips.forEach((chip) => {
+      chip.addEventListener("click", () => {
+        render(Number(chip.dataset.chip));
+        if (running && !reduced) cycle();
+      });
+    });
+
+    root.addEventListener("pointerenter", stop);
+    root.addEventListener("pointerleave", () => { if (running) cycle(); });
+    root.addEventListener("focusin", stop);
+    root.addEventListener("focusout", () => { if (running) cycle(); });
+
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver((es) => {
+        es.forEach((e) => {
+          running = e.isIntersecting;
+          if (running) cycle(); else stop();
+        });
+      }, { threshold: 0.35 }).observe(root);
+    } else {
+      running = true;
+      cycle();
+    }
+  }
+</script>
+
+<style>
+  .bench-race {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    padding: 1.4rem 1.4rem 1.1rem;
+    margin-bottom: 1.5rem;
+  }
+  .bench-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    padding-bottom: 0.9rem;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 1.1rem;
+  }
+  .bench-legend { display: flex; gap: 1.1rem; flex-wrap: wrap; }
+  .bench-key, .bench-lead {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+  }
+  .bench-lead { color: var(--text); font-weight: 600; }
+  .bench-dot { width: 9px; height: 9px; border-radius: 3px; flex-shrink: 0; }
+  .bench-title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-bottom: 1.1rem;
+  }
+  .bench-label { margin: 0; font-size: 1.2rem; letter-spacing: -0.01em; }
+  .bench-sub { margin: 0.25rem 0 0; font-size: 0.85rem; color: var(--text-dim); }
+  .bench-counter {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--text-dim);
+    font-variant-numeric: tabular-nums;
+    padding-top: 0.3rem;
+    white-space: nowrap;
+  }
+  .bench-group-label {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin: 1.15rem 0 0.6rem;
+  }
+  .bench-group-label.first { margin-top: 0; }
+  .bench-group-label::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+  .bench-row {
+    display: grid;
+    grid-template-columns: 118px 1fr 108px;
+    align-items: center;
+    gap: 0.9rem;
+    margin-bottom: 0.8rem;
+  }
+  .bench-name {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    text-align: right;
+  }
+  .bench-track {
+    height: 14px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--text) 9%, transparent);
+    overflow: hidden;
+  }
+  .bench-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--series-color);
+    transition: width 1.1s cubic-bezier(0.22, 0.8, 0.24, 1);
+  }
+  .bench-row.is-winner .bench-name { color: var(--text); font-weight: 700; }
+  .bench-row.is-winner .bench-value [data-value] { color: var(--accent-text); }
+  .bench-value {
+    font-family: var(--font-mono);
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .bench-value [data-value] { color: var(--text); }
+  .bench-unit { color: var(--text-dim); font-size: 0.74rem; margin-left: 0.3rem; font-weight: 400; }
+  .bench-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-top: 1.2rem;
+  }
+  .bench-chip {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    padding: 0.4rem 0.8rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-subtle);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+  }
+  .bench-chip:hover { color: var(--text); border-color: var(--accent); }
+  .bench-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .bench-chip.active {
+    color: var(--accent-text);
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .bench-progress {
+    height: 2px;
+    background: color-mix(in srgb, var(--text) 9%, transparent);
+    border-radius: 999px;
+    margin-top: 1rem;
+    overflow: hidden;
+  }
+  .bench-progress-fill {
+    height: 100%;
+    background: var(--accent);
+    transform-origin: left;
+    transform: scaleX(0);
+  }
+  @media (max-width: 640px) {
+    .bench-row { grid-template-columns: 92px 1fr 88px; gap: 0.6rem; }
+    .bench-name { font-size: 0.74rem; }
+    .bench-value { font-size: 0.85rem; }
+    .bench-unit { display: none; }
+    .bench-race { padding: 1.1rem 1rem 1rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bench-fill { transition: none; }
+    .bench-progress { display: none; }
+  }
+</style>
