@@ -1,0 +1,258 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import {
+  measuredOn,
+  benchMethod,
+  runtimeRows,
+  buildRows,
+  dxRows,
+  frontendRows,
+  opsRows,
+  mapping,
+  decisions,
+} from '../data/laravelBenchmarks';
+---
+
+<BaseLayout
+  title="Laravel Benchmarks — fondasi.dev"
+  description="Same workload, three Laravel stacks on Postgres: laravel-go, laravel-rust, and laravel-php (Octane + FrankenPHP) with React. Measured, not estimated."
+  ogImage="/og/default.png"
+>
+  <section class="page-hero">
+    <div class="container">
+      <p class="section-kicker">Laravel Benchmarks</p>
+      <h1>One workload, three Laravels.</h1>
+      <p>
+        The same app shape — React + Inertia, Postgres sessions, newest-10 JSON reads and validated single-row writes —
+        served by <code>laravel-go</code>, <code>laravel-rust</code>, and <code>laravel-php</code> (Octane + FrankenPHP).
+        All numbers below were measured same-day on one box.
+      </p>
+      <p style="margin-top: 1rem; font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-dim);">
+        {measuredOn} · Postgres 19 local, one database per app
+      </p>
+      <div class="cta-row" style="margin-top: 1.5rem;">
+        <a href="#decision" class="btn btn-primary">Skip to the decision guide &rarr;</a>
+        <a href="/benchmarks" class="btn btn-secondary">SQLite starters shootout</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="methodology">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <p class="section-kicker">How these were measured</p>
+          <h2 class="section-title">Methodology</h2>
+        </div>
+      </div>
+      <div class="prose" style="margin: 0; max-width: 780px;">
+        <p>{benchMethod}</p>
+        <ul>
+          <li><strong>Load tool:</strong> <code>wrk -t4 -c100 -d10s</code> per endpoint, same box back-to-back. Laptop numbers move run to run — read deltas, not absolutes.</li>
+          <li><strong>Writes are count-verified:</strong> inserts/s cross-checked against the Postgres row-count delta, not just HTTP 201s.</li>
+          <li><strong>Go auth was added, not found:</strong> the Go scaffold ships no login pages, so login/register/dashboard/logout were added for this bench using the framework's own auth primitives — mirroring the Rust app. PHP needed only a Post model and bench routes.</li>
+          <li><strong>PHP ran the way you'd ship it:</strong> Octane + FrankenPHP worker, <code>APP_DEBUG=false</code>, config/route/view cached. (Debug mode was 20–30× slower on pages — never bench that.)</li>
+        </ul>
+      </div>
+      <div class="prose" style="margin: 2rem 0 0; max-width: 920px;">
+        <h3 style="font-size: 1.05rem;">Endpoint mapping (what was actually hit)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>What</th><th>laravel-go</th><th>laravel-rust</th><th>laravel-php</th></tr>
+            </thead>
+            <tbody>
+              {mapping.map((row) => (
+                <tr>
+                  <td><strong>{row.what}</strong></td>
+                  <td><code>{row.go}</code></td>
+                  <td><code>{row.rust}</code></td>
+                  <td><code>{row.php}</code></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="runtime">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <p class="section-kicker">Throughput</p>
+          <h2 class="section-title">Runtime benchmark</h2>
+        </div>
+        <span class="section-link">All three measured same-day, same box</span>
+      </div>
+      <div class="prose" style="margin: 0; max-width: 920px;">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Endpoint</th><th>laravel-go</th><th>laravel-rust</th><th>laravel-php</th></tr>
+            </thead>
+            <tbody>
+              {runtimeRows.map((row) => (
+                <tr>
+                  <td><code>{row.endpoint}</code>{row.note && <><br /><span style="color: var(--text-dim); font-size: 0.82rem;">{row.note}</span></>}</td>
+                  <td><strong>{row.go}</strong></td>
+                  <td><strong>{row.rust}</strong></td>
+                  <td><strong>{row.php}</strong></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p style="color: var(--text-muted); font-size: 0.92rem;">
+          Takeaway: on the identical JSON paths, Rust leads (55k read, 30k writes/s), Go follows (37k / 23k),
+          PHP trails (7k / 6.4k) — Postgres single-row INSERTs scale with driver + framework overhead per request.
+          Page renders show the same order at lower absolute numbers (CSR shells, no SSR server on any stack).
+          The Go/Rust gap is modest; the PHP gap is architectural (worker + full framework per request),
+          partly closable with SSR and RoadRunner tuning — untested here, stated, not promised.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="build">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <p class="section-kicker">Ship weight</p>
+          <h2 class="section-title">Build &amp; artifact</h2>
+        </div>
+      </div>
+      <div class="prose" style="margin: 0; max-width: 920px;">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th></th><th>laravel-go</th><th>laravel-rust</th><th>laravel-php</th></tr>
+            </thead>
+            <tbody>
+              {buildRows.map((row) => (
+                <tr>
+                  <td><strong>{row.endpoint}</strong></td>
+                  <td>{row.go}</td>
+                  <td>{row.rust}</td>
+                  <td>{row.php}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="dx">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <p class="section-kicker">For new builders</p>
+          <h2 class="section-title">Developer experience</h2>
+        </div>
+      </div>
+      <div class="prose" style="margin: 0; max-width: 920px;">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th></th><th>laravel-go</th><th>laravel-rust</th><th>laravel-php</th></tr>
+            </thead>
+            <tbody>
+              {dxRows.map((row) => (
+                <tr>
+                  <td><strong>{row.criterion}</strong></td>
+                  <td>{row.go}</td>
+                  <td>{row.rust}</td>
+                  <td>{row.php}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="frontend">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <p class="section-kicker">Product fit</p>
+          <h2 class="section-title">Frontend</h2>
+        </div>
+      </div>
+      <div class="prose" style="margin: 0; max-width: 920px;">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th></th><th>laravel-go</th><th>laravel-rust</th><th>laravel-php</th></tr>
+            </thead>
+            <tbody>
+              {frontendRows.map((row) => (
+                <tr>
+                  <td><strong>{row.criterion}</strong></td>
+                  <td>{row.go}</td>
+                  <td>{row.rust}</td>
+                  <td>{row.php}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="ops">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <p class="section-kicker">Day-two reality</p>
+          <h2 class="section-title">Ops &amp; security parity</h2>
+        </div>
+      </div>
+      <div class="prose" style="margin: 0; max-width: 920px;">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th></th><th>laravel-go</th><th>laravel-rust</th><th>laravel-php</th></tr>
+            </thead>
+            <tbody>
+              {opsRows.map((row) => (
+                <tr>
+                  <td><strong>{row.criterion}</strong></td>
+                  <td>{row.go}</td>
+                  <td>{row.rust}</td>
+                  <td>{row.php}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="decision" style="border-bottom: none;">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <p class="section-kicker">No total score — pick by constraint</p>
+          <h2 class="section-title">Decision guide</h2>
+        </div>
+        <a href="/benchmarks" class="section-link">SQLite starters shootout &rarr;</a>
+      </div>
+      <div class="grid-3">
+        {decisions.map((d, i) => (
+          <article class="card offer-card">
+            <span class="card-index">0{i + 1} / {d.pick}</span>
+            <h3>{d.when}</h3>
+            <p>{d.detail}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

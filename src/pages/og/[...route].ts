@@ -43,6 +43,11 @@ const pages: Record<string, { title: string; description: string }> = {
     description:
       'Measured numbers for fondasi-go, fondasi-rust, and dulak — pick the right starter.',
   },
+  'laravel-benchmark': {
+    title: 'Laravel Benchmarks',
+    description:
+      'Same workload, three Laravel stacks on Postgres — laravel-go, laravel-rust, laravel-php.',
+  },
   projects: {
     title: 'Open-Source Tools',
     description: 'Compact, production-ready starters and tools — boring architecture that scales.',
