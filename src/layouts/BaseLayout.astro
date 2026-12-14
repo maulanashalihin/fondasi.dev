@@ -52,6 +52,8 @@ const path = Astro.url.pathname;
         } else {
           document.documentElement.setAttribute('data-theme', 'dark');
         }
+        // Scroll-reveal starts hidden only when JS can reveal it (CSS keys off .js-rv).
+        document.documentElement.classList.add('js-rv');
       })();
     </script>
   </head>
@@ -70,6 +72,7 @@ const path = Astro.url.pathname;
         </a>
 
         <nav class="nav" id="primary-nav" aria-label="Primary navigation">
+          <span class="nav-pill" aria-hidden="true"></span>
           <a href="/guides" aria-current={path.startsWith('/guides') ? 'page' : undefined}>Guides</a>
           <a href="/benchmarks" aria-current={path.startsWith('/benchmarks') ? 'page' : undefined}>Benchmarks</a>
           <a href="/projects" aria-current={path.startsWith('/projects') ? 'page' : undefined}>Projects</a>
@@ -212,6 +215,100 @@ const path = Astro.url.pathname;
           table.parentNode?.insertBefore(wrap, table);
           wrap.appendChild(table);
         });
+      })();
+    </script>
+    <script is:inline>
+      // beUI motion ports: nav hover pill (SharedLayoutBg), card tilt
+      // (TiltCard), and once-only scroll reveal (whileInView). All are
+      // gated: no movement under prefers-reduced-motion, tilt only on
+      // hover-capable pointers (beUI gates cursor-follow the same way).
+      (() => {
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        // --- Nav pill: one background that glides between links ---
+        const nav = document.getElementById('primary-nav');
+        const pill = nav?.querySelector('.nav-pill');
+        if (nav && pill && !reduced) {
+          const place = (link) => {
+            pill.style.width = link.offsetWidth + 'px';
+            pill.style.height = link.offsetHeight + 'px';
+            pill.style.transform = `translate(${link.offsetLeft}px, -50%)`;
+            pill.style.opacity = '1';
+          };
+          const hide = () => { pill.style.opacity = '0'; };
+          nav.querySelectorAll('a').forEach((link) => {
+            link.addEventListener('pointerenter', () => place(link));
+            link.addEventListener('focus', () => place(link));
+          });
+          nav.addEventListener('pointerleave', hide);
+          nav.addEventListener('focusout', (e) => {
+            if (!nav.contains(e.relatedTarget)) hide();
+          });
+          window.addEventListener('resize', () => {
+            const active = nav.querySelector(':hover, :focus-visible');
+            if (active) place(active); else hide();
+          }, { passive: true });
+        }
+
+        // --- TiltCard port: perspective tilt + pointer glare ---
+        const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+        if (!reduced && canHover) {
+          document.querySelectorAll('[data-tilt]').forEach((el) => {
+            const glare = document.createElement('span');
+            glare.className = 'card-glare';
+            glare.setAttribute('aria-hidden', 'true');
+            el.appendChild(glare);
+            let raf = null;
+            let tx = 0, ty = 0, gx = 50, gy = 50; // targets
+            let cx = 0, cy = 0, cgx = 50, cgy = 50; // current (lerped)
+            const step = () => {
+              cx += (tx - cx) * 0.16;
+              cy += (ty - cy) * 0.16;
+              cgx += (gx - cgx) * 0.2;
+              cgy += (gy - cgy) * 0.2;
+              el.style.transform = `perspective(1000px) rotateX(${cx.toFixed(2)}deg) rotateY(${cy.toFixed(2)}deg)`;
+              glare.style.background = `radial-gradient(circle at ${cgx.toFixed(1)}% ${cgy.toFixed(1)}%, var(--text), transparent 50%)`;
+              if (Math.abs(tx - cx) > 0.02 || Math.abs(ty - cy) > 0.02 || Math.abs(gx - cgx) > 0.05) {
+                raf = requestAnimationFrame(step);
+              } else {
+                raf = null;
+              }
+            };
+            const kick = () => { if (!raf) raf = requestAnimationFrame(step); };
+            el.addEventListener('pointermove', (e) => {
+              const r = el.getBoundingClientRect();
+              const px = (e.clientX - r.left) / r.width;
+              const py = (e.clientY - r.top) / r.height;
+              ty = (px - 0.5) * 12;
+              tx = (0.5 - py) * 12;
+              gx = px * 100;
+              gy = py * 100;
+              kick();
+            });
+            el.addEventListener('pointerleave', () => {
+              tx = 0; ty = 0;
+              kick();
+            });
+          });
+        }
+
+        // --- Scroll reveal: .rv elements fade/rise once when seen ---
+        const rvEls = document.querySelectorAll('.rv');
+        if (rvEls.length && 'IntersectionObserver' in window) {
+          if (reduced) {
+            rvEls.forEach((el) => el.classList.add('inview'));
+          } else {
+            const io = new IntersectionObserver((entries) => {
+              entries.forEach((e) => {
+                if (e.isIntersecting) {
+                  e.target.classList.add('inview');
+                  io.unobserve(e.target);
+                }
+              });
+            }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+            rvEls.forEach((el) => io.observe(el));
+          }
+        }
       })();
     </script>
   </body>

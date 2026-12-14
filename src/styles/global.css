@@ -1,44 +1,71 @@
-/* fondasi.dev — zero-bloat editorial & architectural stylesheet */
+/* fondasi.dev — zero-bloat editorial & architectural stylesheet.
+   BeUI redesign experiment (branch beui-redesign): chrome tokens and
+   component language ported from beUI (https://beui.dev/brand.md —
+   monochrome neutrals, pill controls, hairline borders, rounded-2xl
+   cards, Plus Jakarta Sans headings). Emerald survives only as a small
+   highlight accent (logo, chart series, selection); prose/guide pages
+   keep their readable type sizes. */
+
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/plus-jakarta-sans';
+@import '@fontsource-variable/jetbrains-mono';
 
 :root {
-  --bg: #090c10;
-  --bg-elevated: #0f141c;
-  --bg-subtle: #141b26;
-  --border: #1e2636;
-  --border-strong: #2d384d;
-  --text: #f1f5f9;
-  --text-muted: #94a3b8;
-  --text-dim: #64748b;
+  /* beUI dark: #151515 page, #1c1c1c card, white-ish text. */
+  --bg: #151515;
+  --bg-elevated: #1c1c1c;
+  --bg-subtle: #1c1c1c;
+  --border: rgb(255 255 255 / 0.05);
+  --border-strong: rgb(255 255 255 / 0.1);
+  --text: oklch(96% 0 0);
+  --text-muted: oklch(62% 0 0);
+  --text-dim: oklch(50% 0 0);
+  /* beUI primary: near-black in light, white in dark; --primary-foreground flips. */
+  --primary: #f5f5f5;
+  --primary-foreground: #151515;
+  --ring: color-mix(in srgb, var(--text) 28%, transparent);
   --accent: #10b981;
   --accent-soft: rgba(16, 185, 129, 0.12);
   --accent-text: #34d399;
-  --grid-line: rgba(148, 163, 184, 0.06);
-  --code-bg: #0d1117;
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --grid-line: color-mix(in oklch, var(--text) 6%, transparent);
+  --code-bg: #0d0d0d;
+  /* beUI cards carry no shadow; the one soft panel shadow is for floating panels. */
+  --shadow-sm: none;
+  --shadow-panel: 0 8px 24px -8px rgb(0 0 0 / 0.16);
 
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: 'JetBrains Mono', 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+  --font-sans: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Plus Jakarta Sans Variable', 'Inter Variable', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+
+  /* beUI easing tokens (lib/ease.ts). */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  /* SPRING_LAYOUT (stiffness 360, damping 32, mass 0.6) ≈ critically damped glide. */
+  --ease-layout: cubic-bezier(0.3, 1, 0.3, 1);
 
   --container: 1080px;
   --prose: 720px;
-  --radius: 10px;
+  --radius: 16px;
 }
 
 :root[data-theme='light'] {
-  --bg: #fafafa;
-  --bg-elevated: #ffffff;
-  --bg-subtle: #f1f5f9;
-  --border: #e2e8f0;
-  --border-strong: #cbd5e1;
-  --text: #0f172a;
-  --text-muted: #475569;
-  --text-dim: #64748b;
+  /* beUI light: oklch(99%) page, oklch(97%) card, oklch(15%) text. */
+  --bg: oklch(99% 0 0);
+  --bg-elevated: oklch(97% 0 0);
+  --bg-subtle: oklch(97% 0 0);
+  --border: oklch(15% 0 0 / 0.06);
+  --border-strong: oklch(15% 0 0 / 0.12);
+  --text: oklch(15% 0 0);
+  --text-muted: oklch(50% 0 0);
+  --text-dim: oklch(58% 0 0);
+  --primary: #171717;
+  --primary-foreground: #fafafa;
   --accent: #059669;
   --accent-soft: rgba(5, 150, 105, 0.1);
   --accent-text: #047857;
-  --grid-line: rgba(15, 23, 42, 0.05);
-  --code-bg: #0f172a;
-  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+  --grid-line: color-mix(in oklch, var(--text) 6%, transparent);
+  --code-bg: #171717;
+  --shadow-panel: 0 8px 24px -8px rgb(0 0 0 / 0.16);
 }
 
 *,
@@ -69,10 +96,28 @@ a {
   text-decoration: none;
 }
 
+/* beUI focus: a visible 2px ring, never removed without replacement. */
 a:focus-visible,
-button:focus-visible {
-  outline: 2px solid var(--accent);
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--ring);
   outline-offset: 2px;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--accent) 28%, transparent);
+  color: var(--text);
+}
+
+/* beUI headings: Plus Jakarta Sans, tight tracking, generous word spacing
+   (the face has a narrow word space; tracking-tight closes it further). */
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  word-spacing: 0.08em;
 }
 
 .container {
@@ -120,39 +165,69 @@ button:focus-visible {
 }
 
 .nav {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 1.5rem;
+  gap: 0.25rem;
+}
+
+/* SharedLayoutBg port: one pill that glides between nav items on
+   hover/focus (JS in BaseLayout positions it; hidden on touch layout). */
+.nav-pill {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  height: 32px;
+  border-radius: 999px;
+  background: var(--bg-elevated);
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    transform 0.38s var(--ease-layout),
+    width 0.38s var(--ease-layout),
+    opacity 0.18s ease;
+  z-index: 0;
 }
 
 .nav a {
-  font-size: 0.9rem;
+  position: relative;
+  z-index: 1;
+  padding: 0.4rem 0.85rem;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 500;
   color: var(--text-muted);
   transition: color 0.15s ease;
 }
 
 .nav a:hover,
+.nav a:focus-visible,
 .nav a[aria-current='page'] {
   color: var(--text);
 }
 
+/* beUI controls are pills; icon buttons are circles (size-8). */
 .theme-toggle {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 8px;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
   border: 1px solid var(--border);
   background: var(--bg-elevated);
   color: var(--text-muted);
   cursor: pointer;
-  transition: border-color 0.15s ease, color 0.15s ease;
+  transition: border-color 0.15s ease, color 0.15s ease, transform 0.12s var(--ease-out);
 }
 
 .theme-toggle:hover {
   border-color: var(--border-strong);
   color: var(--text);
+}
+
+.theme-toggle:active {
+  transform: scale(0.97);
 }
 
 .header-actions {
@@ -168,9 +243,9 @@ button:focus-visible {
   align-items: center;
   justify-content: center;
   gap: 5px;
-  width: 34px;
-  height: 34px;
-  border-radius: 8px;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
   border: 1px solid var(--border);
   background: var(--bg-elevated);
   color: var(--text-muted);
@@ -225,6 +300,11 @@ button:focus-visible {
     padding: 0.5rem 1.5rem 1rem;
     background: var(--bg-elevated);
     border-bottom: 1px solid var(--border);
+    box-shadow: var(--shadow-panel);
+  }
+
+  .nav-pill {
+    display: none;
   }
 
   .site-header.nav-open .nav {
@@ -232,9 +312,10 @@ button:focus-visible {
   }
 
   .site-header .nav a {
-    padding: 0.8rem 0;
+    padding: 0.8rem 0.85rem;
     font-size: 1rem;
     border-top: 1px solid var(--border);
+    border-radius: 12px;
   }
 
   .site-header .nav a:first-child {
@@ -254,10 +335,11 @@ button:focus-visible {
   content: '';
   position: absolute;
   inset: 0;
+  /* beUI .grid-noise: 32px grid at 6% foreground, radial-masked. */
   background-image:
     linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
     linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
-  background-size: 48px 48px;
+  background-size: 32px 32px;
   mask-image: radial-gradient(ellipse 75% 75% at 50% 30%, #000 35%, transparent 100%);
   pointer-events: none;
 }
@@ -267,15 +349,20 @@ button:focus-visible {
   max-width: 780px;
 }
 
+/* beUI chip: neutral pill badge, small muted text. */
 .eyebrow {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  font-family: var(--font-mono);
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  font-family: var(--font-sans);
   font-size: 0.75rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--accent-text);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--text-muted);
   margin-bottom: 1.25rem;
 }
 
@@ -286,12 +373,43 @@ button:focus-visible {
   background: var(--accent);
 }
 
+/* beUI display: 48/48, weight 600, tracking-tight. */
 .hero h1 {
   margin: 0 0 1.25rem;
-  font-size: clamp(2.25rem, 5.2vw, 3.65rem);
-  font-weight: 700;
-  line-height: 1.08;
-  letter-spacing: -0.035em;
+  font-size: clamp(2.4rem, 5vw, 3rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.025em;
+}
+
+/* TextReveal port: words rise from 40% with blur, staggered 90ms.
+   Spans are server-split in index.astro; --i is the word index.
+   The spring (stiffness 140, damping 26) reads as a soft overshoot. */
+.hero h1 .w {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  /* Keep descenders ("p" in "cheap.") inside the clip box at rest. */
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+}
+.hero h1 .w > span {
+  display: inline-block;
+  will-change: transform, filter, opacity;
+  animation: hero-word 0.9s cubic-bezier(0.34, 1.3, 0.4, 1) both;
+  animation-delay: calc(var(--i, 0) * 90ms);
+}
+@keyframes hero-word {
+  from {
+    transform: translateY(40%);
+    opacity: 0;
+    filter: blur(12px);
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+    filter: blur(0);
+  }
 }
 
 .hero-sub {
@@ -309,40 +427,46 @@ button:focus-visible {
   gap: 0.85rem;
 }
 
+/* beUI Button (button/base.tsx): pill, h-10 px-5 text-sm medium.
+   Hover changes colour only; press scales to 0.97 (SPRING_PRESS). */
 .btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.5rem;
-  padding: 0.72rem 1.2rem;
-  border-radius: 8px;
-  font-size: 0.92rem;
+  height: 2.5rem;
+  padding: 0 1.25rem;
+  border-radius: 999px;
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
   font-weight: 500;
   border: 1px solid transparent;
-  transition: transform 0.12s ease, border-color 0.15s ease, background-color 0.15s ease;
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.12s var(--ease-out), border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
 }
 
-.btn:hover {
-  transform: translateY(-1px);
+.btn:active {
+  transform: scale(0.97);
 }
 
 .btn-primary {
-  background: var(--accent);
-  color: #052e16;
-  font-weight: 600;
+  background: var(--primary);
+  color: var(--primary-foreground);
 }
 
-:root[data-theme='light'] .btn-primary {
-  color: #ffffff;
+.btn-primary:hover {
+  background: color-mix(in srgb, var(--primary) 90%, var(--primary-foreground));
 }
 
 .btn-secondary {
   background: var(--bg-elevated);
-  border-color: var(--border-strong);
+  border-color: var(--border);
   color: var(--text);
 }
 
 .btn-secondary:hover {
-  border-color: var(--text-muted);
+  border-color: var(--border-strong);
 }
 
 /* Sections */
@@ -359,31 +483,46 @@ button:focus-visible {
   margin-bottom: 2.25rem;
 }
 
+/* beUI voice is sparse: a small muted label, no emerald chrome. */
 .section-kicker {
   font-family: var(--font-mono);
   font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: var(--accent-text);
+  color: var(--text-muted);
   margin: 0 0 0.5rem;
 }
 
+/* beUI section title: text-xl (20/28), weight 500, tracking-tight. */
 .section-title {
   margin: 0;
-  font-size: clamp(1.5rem, 2.8vw, 2rem);
+  font-size: 1.25rem;
+  font-weight: 500;
   letter-spacing: -0.025em;
-  line-height: 1.2;
+  line-height: 1.4;
 }
 
 .section-link {
-  font-family: var(--font-mono);
-  font-size: 0.82rem;
+  display: inline-flex;
+  align-items: center;
+  height: 2rem;
+  padding: 0 0.75rem;
+  border-radius: 999px;
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 500;
   color: var(--text-muted);
   white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease, transform 0.12s var(--ease-out);
 }
 
 .section-link:hover {
-  color: var(--accent-text);
+  background: var(--bg-elevated);
+  color: var(--text);
+}
+
+.section-link:active {
+  transform: scale(0.97);
 }
 
 /* Grids & Cards */
@@ -399,41 +538,57 @@ button:focus-visible {
   gap: 1.25rem;
 }
 
+/* beUI Card: rounded-2xl, hairline border, no shadow. */
 .card {
+  position: relative;
   background: var(--bg-elevated);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 1.5rem;
+  padding: 1.25rem;
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
-  box-shadow: var(--shadow-sm);
-  transition: border-color 0.15s ease, transform 0.15s ease;
+  transition: border-color 0.2s ease;
+}
+
+/* TiltCard port: JS sets rotateX/rotateY on hover-capable pointers;
+   the glare layer follows the pointer at 15% opacity. */
+.card[data-tilt] {
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.card-glare {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0.15;
 }
 
 a.card:hover {
   border-color: var(--border-strong);
-  transform: translateY(-2px);
 }
 
 .card-index {
   font-family: var(--font-mono);
-  font-size: 0.75rem;
-  color: var(--accent-text);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
 }
 
 .card h3 {
   margin: 0;
-  font-size: 1.12rem;
-  letter-spacing: -0.015em;
-  line-height: 1.35;
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.45;
 }
 
 .card p {
   margin: 0;
   color: var(--text-muted);
-  font-size: 0.94rem;
-  line-height: 1.6;
+  font-size: 0.875rem;
+  line-height: 1.55;
 }
 
 .card-meta {
@@ -448,17 +603,19 @@ a.card:hover {
   color: var(--text-dim);
 }
 
+/* beUI badges are pills; neutral chips use bg-muted, not a coloured fill. */
 .badge {
   display: inline-flex;
   align-items: center;
   align-self: flex-start;
-  padding: 0.2rem 0.55rem;
-  border-radius: 6px;
-  font-family: var(--font-mono);
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  font-family: var(--font-sans);
   font-size: 0.72rem;
-  background: var(--accent-soft);
-  color: var(--accent-text);
-  border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent);
+  font-weight: 500;
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
 }
 
 .badge-neutral {
@@ -493,7 +650,7 @@ a.card:hover {
 }
 
 .project-links a:hover {
-  color: var(--accent-text);
+  color: var(--text);
 }
 
 .project-title {
@@ -506,7 +663,7 @@ a.card:hover {
 
 a.project-title:hover h3,
 a.project-title:hover {
-  color: var(--accent-text);
+  color: var(--text);
 }
 
 .project-title img {
@@ -613,10 +770,16 @@ a.project-title:hover {
   color: var(--text);
 }
 
+/* beUI blog links: foreground text, border-strong underline. */
 .prose a {
-  color: var(--accent-text);
+  color: var(--text);
   text-decoration: underline;
+  text-decoration-color: var(--border-strong);
   text-underline-offset: 3px;
+}
+
+.prose a:hover {
+  text-decoration-color: currentColor;
 }
 
 .prose .table-wrap {
@@ -626,7 +789,7 @@ a.project-title:hover {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius);
   scrollbar-width: thin;
   scrollbar-color: var(--border-strong) transparent;
 }
@@ -643,7 +806,7 @@ a.project-title:hover {
 .prose > table {
   margin: 1.5rem 0;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius);
   overflow: hidden;
 }
 
@@ -676,7 +839,7 @@ a.project-title:hover {
 .prose blockquote {
   margin: 1.5rem 0;
   padding: 0.85rem 1.15rem;
-  border-left: 3px solid var(--accent);
+  border-left: 2px solid var(--border-strong);
   background: var(--bg-elevated);
   border-radius: 0 8px 8px 0;
   color: var(--text-muted);
@@ -690,7 +853,7 @@ a.project-title:hover {
   position: relative;
   margin: 1.5rem 0;
   padding: 1.1rem 1.25rem;
-  border-radius: 8px;
+  border-radius: var(--radius);
   border: 1px solid var(--border);
   background: var(--code-bg) !important;
   color: #e2e8f0;
@@ -780,7 +943,7 @@ a.project-title:hover {
   padding: 0.9rem 1.1rem;
   background: var(--bg-elevated);
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 12px;
   align-items: baseline;
 }
 
@@ -795,7 +958,7 @@ a.project-title:hover {
 .spec-choice {
   font-weight: 600;
   font-size: 0.94rem;
-  color: var(--accent-text);
+  color: var(--text);
 }
 
 .spec-notes {
@@ -833,7 +996,7 @@ a.project-title:hover {
   font-family: var(--font-mono);
   font-weight: 700;
   font-size: 1.15rem;
-  color: var(--accent-text);
+  color: var(--text);
   letter-spacing: 0.04em;
 }
 
@@ -856,7 +1019,7 @@ a.project-title:hover {
   margin: 0 0 1rem;
   font-family: var(--font-mono);
   font-size: 0.8rem;
-  color: var(--accent-text);
+  color: var(--text-muted);
 }
 
 .author-body p {
@@ -866,16 +1029,13 @@ a.project-title:hover {
   font-size: 0.96rem;
 }
 
+/* beUI large container: rounded-3xl, hairline, flat card fill. */
 .offer-banner {
   margin-top: 2rem;
   padding: 2rem;
-  border-radius: var(--radius);
-  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border));
-  background: linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--accent) 8%, var(--bg-elevated)) 0%,
-    var(--bg-elevated) 65%
-  );
+  border-radius: 24px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
   display: grid;
   grid-template-columns: 1.15fr 0.85fr;
   gap: 1.5rem 2.5rem;
@@ -910,8 +1070,16 @@ a.project-title:hover {
 }
 
 .offer-mailto a {
-  color: var(--accent-text);
+  color: var(--text-muted);
   font-family: var(--font-mono);
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 3px;
+}
+
+.offer-mailto a:hover {
+  color: var(--text);
+  text-decoration-color: currentColor;
 }
 
 .offer-steps {
@@ -940,7 +1108,7 @@ a.project-title:hover {
   top: 0.1rem;
   font-family: var(--font-mono);
   font-size: 0.72rem;
-  color: var(--accent-text);
+  color: var(--text-dim);
 }
 
 .offer-steps strong {
@@ -956,7 +1124,6 @@ a.project-title:hover {
 
 .offer-card {
   position: relative;
-  border-top: 2px solid var(--accent);
 }
 
 .offer-outcome {
@@ -1029,6 +1196,7 @@ a.project-title:hover {
   letter-spacing: 0.02em;
 }
 
+/* beUI fields: single-line controls are pills; multi-line are rounded-3xl. */
 .field input,
 .field select,
 .field textarea {
@@ -1037,12 +1205,13 @@ a.project-title:hover {
   color: var(--text);
   background: var(--bg-subtle);
   border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 0.65rem 0.8rem;
+  border-radius: 999px;
+  padding: 0.65rem 1.1rem;
   width: 100%;
 }
 
 .field textarea {
+  border-radius: 24px;
   resize: vertical;
   min-height: 9rem;
   line-height: 1.6;
@@ -1052,8 +1221,8 @@ a.project-title:hover {
 .field select:focus,
 .field textarea:focus {
   outline: none;
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent);
+  border-color: var(--border-strong);
+  box-shadow: 0 0 0 3px var(--ring);
 }
 
 .field input::placeholder,
@@ -1113,7 +1282,7 @@ a.project-title:hover {
 }
 
 .article-callout-title:hover {
-  color: var(--accent-text);
+  color: var(--text);
 }
 
 /* Filter pills */
@@ -1138,40 +1307,71 @@ a.project-title:hover {
 }
 
 .filter-btn {
-  padding: 0.4rem 0.85rem;
+  padding: 0.4rem 0.9rem;
   border-radius: 999px;
   border: 1px solid var(--border);
   background: var(--bg-elevated);
   color: var(--text-muted);
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 500;
   cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.12s var(--ease-out);
 }
 
+.filter-btn:active {
+  transform: scale(0.97);
+}
+
+/* beUI tabs (pill variant): the selected tab is a primary pill. */
 .filter-btn[aria-pressed='true'] {
-  background: var(--accent-soft);
-  border-color: var(--accent);
-  color: var(--accent-text);
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-foreground);
 }
 
-/* Joined EN/ID language toggle */
+/* Joined EN/ID language toggle — beUI Tabs pill list: card surface,
+   p-1, and one indicator pill that glides between buttons (the span is
+   positioned by the inline script in index.astro). */
 .filter-row.segmented {
+  position: relative;
   flex-wrap: nowrap;
-  gap: 0;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg-elevated);
+}
+
+.filter-pill {
+  position: absolute;
+  top: 4px;
+  left: 0;
+  height: calc(100% - 8px);
+  border-radius: 999px;
+  background: var(--primary);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 0.38s var(--ease-layout),
+    width 0.38s var(--ease-layout),
+    opacity 0.18s ease;
 }
 
 .filter-row.segmented .filter-btn {
-  border-radius: 0;
-  margin-left: -1px;
+  position: relative;
+  z-index: 1;
+  border-color: transparent;
+  background: transparent;
+  border-radius: 999px;
+  margin: 0;
+  padding: 0.35rem 0.95rem;
 }
 
-.filter-row.segmented .filter-btn:first-child {
-  border-radius: 999px 0 0 999px;
-  margin-left: 0;
-}
-
-.filter-row.segmented .filter-btn:last-child {
-  border-radius: 0 999px 999px 0;
+.filter-row.segmented .filter-btn[aria-pressed='true'] {
+  background: transparent;
+  border-color: transparent;
+  color: var(--primary-foreground);
 }
 
 @media (max-width: 640px) {
@@ -1241,5 +1441,43 @@ a.project-title:hover {
   .section-header {
     flex-direction: column;
     align-items: flex-start;
+  }
+}
+
+/* Scroll reveal (beUI whileInView pattern): fade + rise once, EASE_OUT.
+   Elements opt in with .rv and optional --d stagger delay. The JS that
+   adds .inview lives in BaseLayout; without JS nothing is hidden because
+   .rv starts visible only when html has .js-rv (set before paint there). */
+/* Uses the standalone `translate` property so it composes with the
+   `transform` TiltCard sets on the same element. */
+.js-rv .rv {
+  opacity: 0;
+  translate: 0 12px;
+  transition:
+    opacity 0.7s var(--ease-out),
+    translate 0.7s var(--ease-out);
+  transition-delay: var(--d, 0ms);
+}
+.js-rv .rv.inview {
+  opacity: 1;
+  translate: none;
+}
+
+/* beUI reduced-motion posture: keep opacity/colour comprehension,
+   drop transform-based motion. */
+@media (prefers-reduced-motion: reduce) {
+  .hero h1 .w > span {
+    animation: none;
+  }
+  .js-rv .rv {
+    opacity: 1;
+    translate: none;
+    transition: opacity 0.2s ease;
+  }
+  .btn:active,
+  .theme-toggle:active,
+  .filter-btn:active,
+  .section-link:active {
+    transform: none;
   }
 }

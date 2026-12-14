@@ -21,7 +21,16 @@ const guides = (await getCollection('guides')).sort(
         <span>Performance &amp; Security Engineering</span>
       </div>
 
-      <h1>Code is cheap.<br />Speed and security aren&rsquo;t.</h1>
+      {/* TextReveal port: each word rises/blurs in with a 90ms stagger. */}
+      <h1>
+        <span class="w" style="--i:0"><span>Code</span></span>{' '}
+        <span class="w" style="--i:1"><span>is</span></span>{' '}
+        <span class="w" style="--i:2"><span>cheap.</span></span><br />
+        <span class="w" style="--i:3"><span>Speed</span></span>{' '}
+        <span class="w" style="--i:4"><span>and</span></span>{' '}
+        <span class="w" style="--i:5"><span>security</span></span>{' '}
+        <span class="w" style="--i:6"><span>aren&rsquo;t.</span></span>
+      </h1>
 
       <p class="hero-sub">
         Notes and deep-dives on web performance, security engineering, and how resilient systems are built.
@@ -44,7 +53,7 @@ const guides = (await getCollection('guides')).sort(
       </div>
 
       <div class="grid-2">
-        <article class="card">
+        <article class="card rv" style="--d:0ms">
           <span class="card-index">01 / PERFORMANCE ENGINEERING</span>
           <h3>Latency budgets, Database Tuning, and subtraction</h3>
           <p>
@@ -52,7 +61,7 @@ const guides = (await getCollection('guides')).sort(
           </p>
         </article>
 
-        <article class="card">
+        <article class="card rv" style="--d:80ms">
           <span class="card-index">02 / SECURITY ENGINEERING</span>
           <h3>Guardrails that hold up under AI-speed shipping</h3>
           <p>
@@ -75,14 +84,15 @@ const guides = (await getCollection('guides')).sort(
 
       <div class="filter-toolbar">
         <div class="filter-row segmented" role="group" aria-label="Toggle guides language">
+          <span class="filter-pill" aria-hidden="true"></span>
           <button type="button" class="filter-btn" data-filter-type="lang" data-filter="en" aria-pressed="false">EN</button>
           <button type="button" class="filter-btn" data-filter-type="lang" data-filter="id" aria-pressed="false">ID</button>
         </div>
       </div>
 
       <div class="grid-3" id="home-guides-grid">
-        {guides.slice(0, 6).map((guide) => (
-          <a href={`/guides/${guide.id}`} class="card" data-lang={guide.id.split('/')[0]}>
+        {guides.slice(0, 6).map((guide, gi) => (
+          <a href={`/guides/${guide.id}`} class="card rv" style={`--d:${gi * 70}ms`} data-lang={guide.id.split('/')[0]}>
             <span class="tag-list spread">
               <span class="badge">{guide.data.category}</span>
               <span class="badge badge-neutral">{guide.id.split('/')[0] === 'id' ? 'ID' : 'EN'}</span>
@@ -114,8 +124,8 @@ const guides = (await getCollection('guides')).sort(
       </div>
 
       <div class="grid-2">
-        {projects.map((project) => (
-          <article class="card">
+        {projects.map((project, pi) => (
+          <article class="card rv" data-tilt style={`--d:${(pi % 2) * 80}ms`}>
             <div>
               <a href={`/projects/${project.slug}`} class="project-title">
                 <img src={project.logo} alt={`${project.name} logo`} width="28" height="28" loading="lazy" />
@@ -183,7 +193,7 @@ const guides = (await getCollection('guides')).sort(
         <a href="/about" class="section-link">More about fondasi.dev &rarr;</a>
       </div>
 
-      <article class="author-card">
+      <article class="author-card rv">
         <img
           src="/foto-profile-gray.jpeg"
           alt={siteConfig.author.name}
@@ -225,7 +235,7 @@ const guides = (await getCollection('guides')).sort(
       </div>
 
       <div class="grid-3">
-        <article class="card offer-card">
+        <article class="card offer-card rv" data-tilt style="--d:0ms">
           <span class="card-index">01 / 48-HOUR SECURITY AUDIT</span>
           <h3>Pre-Launch Security &amp; Auth Review</h3>
           <p>
@@ -236,7 +246,7 @@ const guides = (await getCollection('guides')).sort(
           </div>
         </article>
 
-        <article class="card offer-card">
+        <article class="card offer-card rv" data-tilt style="--d:80ms">
           <span class="card-index">02 / PERFORMANCE RESCUE</span>
           <h3>Latency &amp; Infrastructure Diet</h3>
           <p>
@@ -247,7 +257,7 @@ const guides = (await getCollection('guides')).sort(
           </div>
         </article>
 
-        <article class="card offer-card">
+        <article class="card offer-card rv" data-tilt style="--d:160ms">
           <span class="card-index">03 / CUSTOM SYSTEM BUILD</span>
           <h3>Zero-to-Production Architecture</h3>
           <p>
@@ -259,7 +269,7 @@ const guides = (await getCollection('guides')).sort(
         </article>
       </div>
 
-      <div class="offer-banner">
+      <div class="offer-banner rv">
         <div class="offer-banner-main">
           <p class="section-kicker">Limited slots each month</p>
           <h3>Tell me where it hurts.</h3>
@@ -298,7 +308,23 @@ const guides = (await getCollection('guides')).sort(
     (() => {
       const buttons = document.querySelectorAll('#guides .filter-btn');
       const cards = document.querySelectorAll('#home-guides-grid .card');
+      const pill = document.querySelector('#guides .filter-pill');
       let activeLang = 'all';
+      // beUI Tabs pill port: one indicator glides to the pressed button;
+      // with no filter pressed ("all") it fades out.
+      const placePill = () => {
+        if (!pill) return;
+        const active = [...buttons].find(
+          (b) => b.getAttribute('data-filter') === activeLang
+        );
+        if (!active) {
+          pill.style.opacity = '0';
+          return;
+        }
+        pill.style.width = active.offsetWidth + 'px';
+        pill.style.transform = `translateX(${active.offsetLeft}px)`;
+        pill.style.opacity = '1';
+      };
       buttons.forEach((btn) => {
         btn.addEventListener('click', () => {
           const filter = btn.getAttribute('data-filter');
@@ -311,8 +337,11 @@ const guides = (await getCollection('guides')).sort(
             const lang = card.getAttribute('data-lang');
             card.style.display = activeLang === 'all' || lang === activeLang ? 'flex' : 'none';
           });
+          placePill();
         });
       });
+      placePill();
+      window.addEventListener('resize', placePill, { passive: true });
     })();
   </script>
 </BaseLayout>

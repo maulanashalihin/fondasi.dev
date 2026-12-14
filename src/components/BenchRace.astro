@@ -81,6 +81,7 @@ const seriesLabels = Object.fromEntries(series.map((s) => [s.key, s.label]));
   ))}
 
   <div class="bench-chips" role="group" aria-label="Benchmark endpoint">
+    <span class="bench-chip-pill" aria-hidden="true"></span>
     {frames.map((f, i) => (
       <button
         type="button"
@@ -121,6 +122,23 @@ const seriesLabels = Object.fromEntries(series.map((s) => [s.key, s.label]));
     let progressAnim = null;
     let running = false;
 
+    // beUI EASE_OUT = cubic-bezier(0.16, 1, 0.3, 1) (AnimatedNumber).
+    // Solve x(t) = p for t with bisection, then read y(t).
+    function easeOutBeui(p) {
+      if (p <= 0) return 0;
+      if (p >= 1) return 1;
+      const x1 = 0.16, y1 = 1, x2 = 0.3, y2 = 1;
+      let lo = 0, hi = 1, t = p;
+      for (let i = 0; i < 24; i++) {
+        t = (lo + hi) / 2;
+        const u = 1 - t;
+        const x = 3 * u * u * t * x1 + 3 * u * t * t * x2 + t * t * t;
+        if (x < p) lo = t; else hi = t;
+      }
+      const u = 1 - t;
+      return 3 * u * u * t * y1 + 3 * u * t * t * y2 + t * t * t;
+    }
+
     function countTo(el, to, dec) {
       const from = Number(el.dataset.v || to);
       el.dataset.v = to;
@@ -128,9 +146,8 @@ const seriesLabels = Object.fromEntries(series.map((s) => [s.key, s.label]));
       if (reduced) { el.textContent = fmtTo(to); return; }
       const t0 = performance.now();
       const tick = (now) => {
-        const p = Math.min(1, (now - t0) / 900);
-        const eased = 1 - Math.pow(1 - p, 3);
-        el.textContent = fmtTo(from + (to - from) * eased);
+        const p = Math.min(1, (now - t0) / 1100);
+        el.textContent = fmtTo(from + (to - from) * easeOutBeui(p));
         if (p < 1) requestAnimationFrame(tick);
       };
       requestAnimationFrame(tick);
@@ -157,7 +174,19 @@ const seriesLabels = Object.fromEntries(series.map((s) => [s.key, s.label]));
         c.classList.toggle("active", on);
         c.setAttribute("aria-pressed", on ? "true" : "false");
       });
+      placeChipPill(chips[i]);
     }
+
+    // beUI Tabs pill port: one primary pill glides between chips,
+    // including across wrapped rows (translate + width + height).
+    const chipPill = root.querySelector(".bench-chip-pill");
+    function placeChipPill(chip) {
+      if (!chipPill || !chip) return;
+      chipPill.style.width = chip.offsetWidth + "px";
+      chipPill.style.height = chip.offsetHeight + "px";
+      chipPill.style.transform = `translate(${chip.offsetLeft}px, ${chip.offsetTop}px)`;
+    }
+    window.addEventListener("resize", () => placeChipPill(chips[current]), { passive: true });
 
     function startProgress() {
       if (reduced || !progressEl) return;
@@ -198,6 +227,7 @@ const seriesLabels = Object.fromEntries(series.map((s) => [s.key, s.label]));
     root.addEventListener("focusin", stop);
     root.addEventListener("focusout", () => { if (running) cycle(); });
 
+    placeChipPill(chips[0]);
     if ("IntersectionObserver" in window) {
       new IntersectionObserver((es) => {
         es.forEach((e) => {
@@ -213,12 +243,12 @@ const seriesLabels = Object.fromEntries(series.map((s) => [s.key, s.label]));
 </script>
 
 <style>
+  /* beUI card: rounded-2xl, hairline border, no shadow. */
   .bench-race {
     background: var(--bg-elevated);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    box-shadow: var(--shadow-sm);
-    padding: 1.4rem 1.4rem 1.1rem;
+    padding: 1.25rem 1.25rem 1rem;
     margin-bottom: 1.5rem;
   }
   .bench-head {
@@ -249,7 +279,7 @@ const seriesLabels = Object.fromEntries(series.map((s) => [s.key, s.label]));
     gap: 1rem;
     margin-bottom: 1.1rem;
   }
-  .bench-label { margin: 0; font-size: 1.2rem; letter-spacing: -0.01em; }
+  .bench-label { margin: 0; font-size: 1.05rem; font-weight: 500; letter-spacing: -0.01em; }
   .bench-sub { margin: 0.25rem 0 0; font-size: 0.85rem; color: var(--text-dim); }
   .bench-counter {
     font-family: var(--font-mono);
@@ -300,10 +330,11 @@ const seriesLabels = Object.fromEntries(series.map((s) => [s.key, s.label]));
     height: 100%;
     border-radius: 999px;
     background: var(--series-color);
-    transition: width 1.1s cubic-bezier(0.22, 0.8, 0.24, 1);
+    /* beUI EASE_OUT, synced with the number count. */
+    transition: width 1.1s cubic-bezier(0.16, 1, 0.3, 1);
   }
-  .bench-row.is-winner .bench-name { color: var(--text); font-weight: 700; }
-  .bench-row.is-winner .bench-value [data-value] { color: var(--accent-text); }
+  .bench-row.is-winner .bench-name { color: var(--text); font-weight: 600; }
+  .bench-row.is-winner .bench-value [data-value] { color: var(--text); }
   .bench-value {
     font-family: var(--font-mono);
     font-size: 0.95rem;
@@ -314,29 +345,52 @@ const seriesLabels = Object.fromEntries(series.map((s) => [s.key, s.label]));
   }
   .bench-value [data-value] { color: var(--text); }
   .bench-unit { color: var(--text-dim); font-size: 0.74rem; margin-left: 0.3rem; font-weight: 400; }
+  /* beUI Tabs pill list: tray surface, p-1, one primary pill that
+     glides between triggers (positioned by the script). */
   .bench-chips {
+    position: relative;
     display: flex;
     flex-wrap: wrap;
-    gap: 0.45rem;
+    gap: 2px;
+    width: fit-content;
+    max-width: 100%;
+    padding: 4px;
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    background: var(--bg);
     margin-top: 1.2rem;
   }
+  .bench-chip-pill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    border-radius: 999px;
+    background: var(--primary);
+    pointer-events: none;
+    transition:
+      transform 0.38s var(--ease-layout),
+      width 0.38s var(--ease-layout),
+      height 0.38s var(--ease-layout);
+  }
   .bench-chip {
-    font-family: var(--font-mono);
-    font-size: 0.74rem;
+    position: relative;
+    z-index: 1;
+    font-family: var(--font-sans);
+    font-size: 0.78rem;
+    font-weight: 500;
     padding: 0.4rem 0.8rem;
     border-radius: 999px;
-    border: 1px solid var(--border-strong);
-    background: var(--bg-subtle);
+    border: 1px solid transparent;
+    background: transparent;
     color: var(--text-muted);
     cursor: pointer;
-    transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+    transition: color 0.2s ease, transform 0.12s cubic-bezier(0.16, 1, 0.3, 1);
   }
-  .bench-chip:hover { color: var(--text); border-color: var(--accent); }
-  .bench-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .bench-chip:hover { color: var(--text); }
+  .bench-chip:active { transform: scale(0.97); }
+  .bench-chip:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
   .bench-chip.active {
-    color: var(--accent-text);
-    border-color: var(--accent);
-    background: var(--accent-soft);
+    color: var(--primary-foreground);
   }
   .bench-progress {
     height: 2px;
@@ -347,7 +401,7 @@ const seriesLabels = Object.fromEntries(series.map((s) => [s.key, s.label]));
   }
   .bench-progress-fill {
     height: 100%;
-    background: var(--accent);
+    background: var(--primary);
     transform-origin: left;
     transform: scaleX(0);
   }
