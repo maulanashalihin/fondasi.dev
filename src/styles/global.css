@@ -11,6 +11,7 @@
 @import '@fontsource-variable/jetbrains-mono';
 
 :root {
+  color-scheme: dark;
   /* beUI dark: #151515 page, #1c1c1c card, white-ish text. */
   --bg: #151515;
   --bg-elevated: #1c1c1c;
@@ -51,6 +52,7 @@
 }
 
 :root[data-theme='light'] {
+  color-scheme: light;
   /* beUI light: oklch(99%) page, oklch(97%) card, oklch(15%) text. */
   --bg: oklch(99% 0 0);
   --bg-elevated: oklch(97% 0 0);
@@ -212,9 +214,8 @@ h3 {
 
 /* beUI controls are pills; icon buttons are circles (size-8). */
 .theme-toggle {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  place-items: center;
   width: 32px;
   height: 32px;
   border-radius: 999px;
@@ -232,6 +233,65 @@ h3 {
 
 .theme-toggle:active {
   transform: scale(0.97);
+}
+
+/* Theme toggle, ported from the fondasi starter (../fondasi): the moon
+   (first svg, shown in light) and sun (last svg, shown in dark) morph
+   via crossfade + rotate in one stacked grid cell instead of an instant
+   swap. States always apply; transitions only run without reduced
+   motion, so reduced-motion users still get a clean instant swap.
+   Dark here is the default :root; light opts in via [data-theme]. */
+.theme-toggle svg {
+  display: block;
+  grid-area: 1 / 1;
+}
+.theme-toggle svg:last-child {
+  opacity: 0;
+  transform: rotate(90deg) scale(0.5);
+}
+.theme-toggle svg:first-child {
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
+}
+:root:not([data-theme='light']) .theme-toggle svg:last-child {
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
+}
+:root:not([data-theme='light']) .theme-toggle svg:first-child {
+  opacity: 0;
+  transform: rotate(-90deg) scale(0.5);
+}
+
+/* Circular reveal: the toggle script sets --beui-vt-x/y/r to the click
+   point + farthest-corner radius and flips data-theme inside
+   startViewTransition. 700ms easeOutQuint reads buttery, not flashy. */
+@media (prefers-reduced-motion: no-preference) {
+  .theme-toggle svg {
+    transition:
+      transform 600ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 300ms ease;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  ::view-transition-old(root) {
+    z-index: 1;
+  }
+  ::view-transition-new(root) {
+    z-index: 2147483646;
+    animation: beui-theme-reveal 700ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+@keyframes beui-theme-reveal {
+  from {
+    clip-path: circle(0px at var(--beui-vt-x, 100%) var(--beui-vt-y, 0px));
+  }
+  to {
+    clip-path: circle(var(--beui-vt-r, 150vmax) at var(--beui-vt-x, 100%) var(--beui-vt-y, 0px));
+  }
 }
 
 .header-actions {
