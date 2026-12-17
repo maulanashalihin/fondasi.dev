@@ -23,13 +23,13 @@ Consult these guides before working on related tasks:
 
 ## Indonesian guide tone (wajib diikuti untuk artikel `src/content/guides/id/`)
 
-Referensi: `sqlite-satu-writer-membalikkan-write.md`. Prinsipnya: menjelaskan sampai paham, bukan menerjemahkan.
+Referensi gaya: artikel yang narasinya langsung mengikuti alur topiknya dengan paragraf pendek — contohnya `go-vs-rust-di-balik-binary.md` dan `sqlite-macet-ditulis-bareng-bareng.md` setelah ditulis ulang. Prinsipnya: menjelaskan sampai paham, bukan menerjemahkan dan bukan mendandani dengan analogi.
 
-1. **Buka dengan cerita lokal konkret**, bukan definisi. Contoh: VPS Rp150 ribu, absensi sekolah, kasir warung, PPDB, antre puskesmas — masalah yang pembaca kenal sebelum teori apa pun keluar.
-2. **Analogi sehari-hari Indonesia** untuk konsep teknis: papan menu vs buku kas (baca boleh bareng, nulis gantian), kasir rebutan pulpen (lock contention), loket + nomor antrean (queue + oneshot), satpam menahan orang di luar (backpressure), warung jam makan siang (mixed traffic).
-3. **Sapaan "kamu/kita"**, santai tapi presisi. Istilah teknis tetap bahasa Inggris (pool, WAL, backpressure) — yang di-Indonesiakan kalimatnya, bukan istilahnya. Diagram alur teknis (`handler -> queue (mpsc) -> 1 writer -> SQLite`) dan tabel benchmark (rps, p50, max, Pattern, single-writer) jangan diterjemahkan — biarkan bahasa Inggris, versi terjemahannya terdengar aneh. Penjelasan di sekitarnya yang berbahasa Indonesia.
-4. **Angka diterjemahkan ke rasa.** Jangan lempar rps/p50/max mentah-mentah; jelaskan artinya buat pengguna: "pengunjung paling apes nunggu 68 ms — itu yang bikin loading muter."
-5. **Kode dijelaskan baris per baris** dengan metafora (amplop titipan, tukang tulis, pelayan). Komentar kode boleh bahasa Indonesia.
+1. **Buka langsung dengan subjek artikelnya**, spesifik untuk topik itu. Jangan pakai opening template yang sama di semua artikel (VPS Rp150 ribu, absensi sekolah, kasir warung, PPDB, antre puskesmas), dan jangan mulai dengan "Bayangkan kamu..." atau "Ceritanya hampir selalu sama...".
+2. **Jangan paksa analogi.** Jelaskan konsepnya langsung secara teknis. Analogi sehari-hari hanya boleh dipakai kalau benar-benar membuat konsep yang sulit jadi jelas dalam satu kalimat yang natural — bukan ditempel di setiap bagian, dan bukan warung/kasir/loket/satpam/food truck yang diulang terus. Hindari pola kalimat "Ibaratnya...", "Analoginya seperti...", "Metaforanya mirip...", "Terjemahkan ke rasa...".
+3. **Kalimat pendek dan langsung.** Istilah teknis tetap bahasa Inggris (pool, WAL, backpressure, garbage collector) — yang di-Indonesiakan kalimatnya, bukan istilahnya. Diagram alur teknis (`handler -> queue (mpsc) -> 1 writer -> SQLite`) dan tabel benchmark (rps, p50, max, Pattern, single-writer) jangan diterjemahkan — biarkan bahasa Inggris.
+4. **Angka dijelaskan apa adanya.** Sebutkan arti singkatnya bila perlu (rps = request per detik, p50 = median latency), lalu lanjutkan. Jangan memolesnya jadi kalimat puitis.
+5. **Kode dijelaskan seperlunya**: satu-dua kalimat tentang fungsi tiap blok, bukan metafora per baris. Komentar kode pendek dan teknis. Kode, angka, tabel, dan link dari sumber/benchmark tidak boleh diubah isinya saat penulisan ulang.
 6. **Jujur soal batas** dengan patokan sederhana yang bisa dipegang ("selama masih satu VPS ... begitu multi-server, baru Postgres"), bukan hedge generik.
-7. **Tutup dengan checklist praktis** yang bisa langsung dikerjakan di VPS pembaca.
-8. **Dilarang:** struktur kalimat Inggris yang di-Indonesiakan; serapan kaku (pakai "nonstop", "bergelombang", "banyakan bacanya" — bukan "sustained", "bursty", "read-heavy"); judul clickbait pola "X? Cukup Y." — judul harus lugas deskriptif gaya "Topik: Sebab dan Solusinya".
+7. **Tutup secara spesifik untuk topik itu** — kesimpulan praktis atau batasan dalam prosa. Jangan mengakhiri semua artikel dengan pola yang sama (heading "Checklist ..." seragam di tiap artikel).
+8. **Dilarang:** struktur kalimat Inggris yang di-Indonesiakan; kalimat paralelisme yang dipaksakan demi efek (mis. "X menolak Y — lalu menagihnya belakangan"); serapan kaku (pakai "nonstop", "bergelombang", "banyakan bacanya" — bukan "sustained", "bursty", "read-heavy"); judul clickbait pola "X? Cukup Y." — judul harus lugas deskriptif gaya "Topik: Sebab dan Solusinya".

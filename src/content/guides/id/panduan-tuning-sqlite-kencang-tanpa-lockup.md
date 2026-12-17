@@ -7,17 +7,19 @@ readingTime: "6 menit baca"
 relatedProject: "fondasi-rust"
 ---
 
-SQLite itu kencang, sampai kamu mengaksesnya dari banyak koneksi sekaligus. Tiba-tiba operasi write melambat, request mulai mengantre, dan ujung-ujungnya muncul error `database is locked`. Kabar baiknya, hampir semua masalah itu beres dengan satu blok pengaturan `PRAGMA` dan beberapa aturan dasar. Panduan ini merangkum keduanya, lengkap dengan angka sebelum dan sesudah yang kami ukur langsung.
+SQLite yang melambat pada beban write bersamaan umumnya bukan kekurangan disk atau CPU. Penyebab yang paling sering adalah pengaturan bawaan yang konservatif, ditambah transaksi yang terlalu sering melakukan commit.
 
-## Masalahnya: default SQLite dibuat untuk 1999
+Satu blok `PRAGMA` yang dijalankan di setiap koneksi baru, transaksi yang di-batch, dan beberapa disiplin dasar soal thread dan checkpoint sering sudah cukup untuk menghilangkan error `database is locked` dan antrean write. Pada pengukuran dengan 8 thread × 500 INSERT ke satu file SQLite, throughput naik dari ~4.000 write per detik pada pengaturan default menjadi ~55.000 write per detik setelah tuning. Itu 12x lebih cepat pada database dan kode yang sama; hanya pengaturannya yang berbeda.
 
-Pengaturan bawaan SQLite terbilang konservatif: `journal_mode=DELETE` (satu writer mengunci seluruh database), `synchronous=FULL` (setiap commit menunggu `fsync`), ukuran cache kecil, dan `foreign_keys=OFF`. Untuk skrip sekali jalan, itu tidak masalah. Tapi begitu aplikasi melayani puluhan request bersamaan, pengaturan bawaan ini jadi sumber antrean.
+## Pengaturan bawaan SQLite dan batasnya pada aplikasi konkuren
 
-Kami mengukurnya langsung dengan skenario 8 thread × 500 INSERT ke satu file SQLite. Pada setting default, hasilnya hanya ~4.000 write per detik. Setelah di-tuning, angkanya naik menjadi ~55.000 write per detik. **12x lebih cepat** pada database dan kode yang sama, hanya pengaturannya yang diubah.
+Pengaturan bawaan SQLite memang dibuat aman untuk skrip sekali jalan: `journal_mode=DELETE` membuat satu writer mengunci seluruh database, `synchronous=FULL` membuat setiap commit menunggu `fsync`, ukuran cache kecil, dan `foreign_keys=OFF`.
 
-## Langkah 1: pasang blok PRAGMA ini
+Untuk satu proses dengan trafik rendah, pengaturan itu tidak menimbulkan masalah nyata. Begitu aplikasi mulai melayani puluhan request bersamaan, pengaturan yang sama berubah menjadi sumber antrean. Writer saling menunggu, reader ikut tertahan, dan latency naik tanpa perubahan kode sedikit pun.
 
-Jalankan sekali setiap koneksi baru dibuka, atau taruh di fungsi `init` connection pool kamu:
+## Blok PRAGMA yang dipasang di setiap koneksi baru
+
+Jalankan blok berikut setiap kali koneksi baru dibuka, atau letakkan di fungsi `init` connection pool:
 
 ```sql
 PRAGMA journal_mode = WAL;        -- wajib: reader tidak diblokir writer
@@ -40,14 +42,31 @@ let manager = SqliteConnectionManager::file(path).with_init(|c| {
 });
 ```
 
-Kenapa masing-masing pengaturan ini penting:
+Berikut peran masing-masing pengaturan berdasarkan pengukuran yang sama.
 
-- **`WAL`** menyumbang porsi terbesar (sekitar 80% peningkatannya). Di mode `DELETE`, satu writer mengunci seluruh database sehingga reader ikut tertahan. Di mode `WAL`, writer menulis perubahan ke file terpisah (`-wal`) sementara reader tetap bisa membaca snapshot data sebelumnya tanpa terkunci. Di pengukuran kami, fitur ini saja mendongkrak throughput 3-5x lipat.
-- **`synchronous=NORMAL`** memangkas `fsync` dari setiap commit menjadi hanya saat checkpoint. Ini tetap aman selama `WAL` aktif, karena mekanisme WAL sendiri menjaga konsistensi data jika aplikasi crash. Tambahan performanya sekitar ~2x lipat. Jangan ubah ke `OFF`: hasil ukur kami menunjukkan `OFF` **tidak lebih cepat** daripada `NORMAL` di SSD modern, tapi datamu berisiko hilang kalau listrik padam.
-- **`busy_timeout=5000`** mengubah kegagalan langsung menjadi antrean. Tanpa pengaturan ini (timeout 0), writer kedua langsung mendapat error `SQLITE_BUSY`. Dengan nilai 5000, ia menunggu giliran maksimal 5 detik. Catatan penting: `rusqlite` diam-diam menyetel 5 detik ini sebagai default. Akibatnya, kalau `WAL` belum aktif, kamu tidak akan melihat error `database is locked`, tapi latency tiba-tiba anjlok karena semua koneksi mengantre diam-diam. Jenis bug lambat tanpa error seperti ini paling susah dilacak.
-- **`cache_size`, `temp_store`, `mmap_size`** mengurangi I/O disk yang tidak perlu. Dampaknya kecil jika dipasang satu per satu, tapi kalau digabung cukup terasa (~20-30%).
+### `WAL` menyumbang porsi terbesar
 
-Berikut perbandingan lengkap tiap profil pengaturan:
+`WAL` menyumbang sekitar 80% peningkatan. Di mode `DELETE`, satu writer mengunci seluruh database sehingga reader ikut tertahan. Di mode `WAL`, writer menulis perubahan ke file terpisah (`-wal`), sementara reader tetap dapat membaca snapshot data sebelumnya tanpa terkunci. Dalam pengukuran ini, `WAL` saja menaikkan throughput 3-5x lipat.
+
+### `synchronous=NORMAL` mengurangi frekuensi `fsync`
+
+`synchronous=NORMAL` memindahkan `fsync` dari setiap commit menjadi hanya saat checkpoint. Pengaturan ini tetap aman selama `WAL` aktif, karena mekanisme WAL sendiri menjaga konsistensi data jika aplikasi crash. Tambahan performanya sekitar ~2x lipat.
+
+Jangan ubah ke `OFF`. Hasil pengukuran menunjukkan `OFF` tidak lebih cepat daripada `NORMAL` di SSD modern, tetapi data berisiko hilang jika listrik padam.
+
+### `busy_timeout=5000` mengubah error langsung menjadi waktu tunggu
+
+Tanpa `busy_timeout` (timeout 0), writer kedua langsung menerima error `SQLITE_BUSY`. Dengan nilai 5000, koneksi tersebut menunggu giliran maksimal 5 detik sebelum dinyatakan gagal.
+
+Ada catatan penting untuk `rusqlite`: library ini diam-diam menyetel 5 detik tersebut sebagai default. Akibatnya, jika `WAL` belum aktif, error `database is locked` tidak muncul, tetapi latency tiba-tiba anjlok karena semua koneksi menunggu diam-diam. Bug lambat tanpa error seperti ini paling sulit dilacak karena tidak meninggalkan jejak kegagalan yang jelas.
+
+### `cache_size`, `temp_store`, dan `mmap_size` mengurangi I/O disk
+
+Tiga pengaturan ini mengurangi I/O disk yang tidak perlu. Dampaknya kecil jika dipasang satu per satu, tetapi jika digabung cukup terasa, sekitar ~20-30%. Nilainya perlu disesuaikan dengan kapasitas RAM server.
+
+`foreign_keys=ON` juga perlu dipasang secara eksplisit karena default SQLite adalah `OFF`.
+
+Perbandingan lengkap tiap profil pengaturan:
 
 | Profile | Result |
 |---|---|
@@ -56,38 +75,30 @@ Berikut perbandingan lengkap tiap profil pengaturan:
 | +WAL + NORMAL | ~36,000-38,000 writes/s |
 | Full-tuned (the block above) | ~39,000-55,000 writes/s |
 
-## Langkah 2: transaksi singkat dan di-batch
+## Batch transaksi lebih menentukan daripada PRAGMA tambahan
 
-Faktor ini dampaknya lebih besar daripada semua `PRAGMA` digabung. Satu INSERT dengan autocommit berarti satu kali `fsync`. Lima puluh INSERT di dalam satu transaksi juga cuma satu kali `fsync`. Di pengukuran kami, menggabungkan 50 baris per transaksi mempercepat proses **6,5x** (turun dari 875 ms menjadi 135 ms) bahkan pada setting default.
+Satu INSERT dengan autocommit berarti satu kali `fsync`. Lima puluh INSERT di dalam satu transaksi juga hanya satu kali `fsync`. Dalam pengukuran, menggabungkan 50 baris per transaksi mempercepat proses 6,5x, turun dari 875 ms menjadi 135 ms, bahkan pada pengaturan default.
 
-Praktiknya: hindari commit per baris di dalam loop. Kumpulkan dulu per request, per batch impor data, atau per interval flush, lalu tutup dengan satu `COMMIT`.
+Praktiknya sederhana: hindari commit per baris di dalam loop. Kumpulkan data per request, per batch impor, atau per interval flush, lalu tutup dengan satu `COMMIT`.
 
-## Langkah 3: tiga hal yang harus dihindari
+## Tiga kesalahan yang membuat SQLite kembali macet
 
-1. **Jangan pakai `locking_mode=EXCLUSIVE` bersama pool.** Kami sempat mengujinya dan hasilnya fatal: 8 koneksi macet total, setiap insert menunggu habis batas 5 detik `busy_timeout` sampai proses tes harus dimatikan paksa. Mode `EXCLUSIVE` hanya cocok untuk aplikasi yang memakai satu koneksi tunggal.
-2. **Jangan jalankan query blocking di thread async.** Di Axum atau Tokio, selalu bungkus akses SQLite dengan `spawn_blocking` (atau adaptor seperti `tokio-rusqlite`). Query blocking yang dijalankan langsung di handler async membuat worker runtime ikut macet; p50 latency terukur 20-25x lebih buruk.
-3. **Jangan biarkan file `-wal` membengkak tanpa batas.** SQLite melakukan checkpoint otomatis tiap ~1.000 halaman. Namun untuk beban write yang berat, jalankan `PRAGMA wal_checkpoint(TRUNCATE)` secara berkala dari task maintenance.
+1. **Menggunakan `locking_mode=EXCLUSIVE` bersama pool.** Pengujian dengan mode ini berakhir fatal: 8 koneksi macet total, setiap insert menunggu hingga batas 5 detik `busy_timeout` sampai proses tes harus dimatikan paksa. Mode `EXCLUSIVE` hanya cocok untuk aplikasi yang memakai satu koneksi tunggal.
+2. **Menjalankan query blocking di thread async.** Di Axum atau Tokio, akses SQLite selalu perlu dibungkus dengan `spawn_blocking` (atau adaptor seperti `tokio-rusqlite`). Query blocking yang dijalankan langsung di handler async membuat worker runtime ikut macet; p50 latency terukur 20-25x lebih buruk.
+3. **Membiarkan file `-wal` membengkak tanpa batas.** SQLite melakukan checkpoint otomatis setiap ~1.000 halaman. Untuk beban write yang berat, jalankan `PRAGMA wal_checkpoint(TRUNCATE)` secara berkala dari task maintenance.
 
-## Langkah 4: jika beban write sangat padat, pakai satu writer
+## Beban write nonstop: pusatkan seluruh write ke satu writer
 
-Dari desainnya, writer di SQLite selalu berjalan berurutan (serial). Memakai pool 8 koneksi tidak membuat 8 write berjalan paralel, melainkan hanya membuat 8 koneksi berebut satu lock yang sama. Untuk beban write konkuren yang nonstop, pola paling kencang adalah memusatkan seluruh write ke satu thread/task lewat channel:
+Dari desainnya, writer di SQLite selalu berjalan berurutan (serial). Pool berisi 8 koneksi tidak membuat 8 write berjalan paralel. Pool itu hanya membuat delapan koneksi menunggu lock yang sama secara bergiliran.
+
+Untuk beban write konkuren yang nonstop, pola tercepat adalah memusatkan seluruh write ke satu thread atau task lewat channel:
 
 ```
 handler → mpsc::channel → single writer task → SQLite
 ```
 
-Handler HTTP tidak pernah menyentuh koneksi write secara langsung; ia cukup mengirim perintah ke channel dan menunggu balasan. Tidak ada lagi rebutan lock, `busy_timeout` tidak pernah terpicu, dan throughput bisa menyentuh kecepatan serial maksimal disk. Ini pola antrean kerja biasa, bedanya database-nya adalah SQLite.
+Handler HTTP tidak pernah menyentuh koneksi write secara langsung. Handler cukup mengirim perintah ke channel dan menunggu balasan. Tidak ada lagi persaingan lock, `busy_timeout` tidak pernah terpicu, dan throughput dapat mencapai kecepatan serial maksimal disk.
 
-Pola ini sudah kami uji end-to-end lewat HTTP sungguhan: single-writer mencapai ~52-58rb write/detik, sedangkan pool isi 8 hanya ~14-21rb dan Postgres lokal ~18-21rb. Jika digabungkan dengan pool khusus read (hybrid), sistem menembus ~97-108rb req/s pada traffic campuran. Angka lengkapnya bisa dibaca di [SQLite Macet Saat Write Bareng: Penyebab dan Solusi Single-Writer](/guides/id/sqlite-macet-ditulis-bareng-bareng).
-
-## Checklist
-
-- [ ] Aktifkan `journal_mode=WAL`, `synchronous=NORMAL`, dan `busy_timeout=5000` di setiap koneksi
-- [ ] Sesuaikan `cache_size`, `temp_store`, dan `mmap_size` dengan kapasitas RAM server
-- [ ] Pastikan `foreign_keys=ON` aktif (jangan andalkan default SQLite)
-- [ ] Hindari commit per baris di jalur write yang padat; batch minimal puluhan baris per transaksi
-- [ ] Jalankan akses database lewat thread blocking / pool, jangan pernah inline di handler async
-- [ ] Jangan gunakan `locking_mode=EXCLUSIVE` selama masih memakai connection pool
-- [ ] Jadwalkan checkpoint WAL secara berkala untuk aplikasi dengan beban write tinggi
+Pola ini sudah diuji end-to-end lewat HTTP sungguhan: single-writer mencapai ~52-58rb write/detik, sedangkan pool isi 8 hanya ~14-21rb dan Postgres lokal ~18-21rb. Jika digabungkan dengan pool khusus read (hybrid), sistem menembus ~97-108rb req/s pada traffic campuran. Angka lengkapnya dapat dibaca di [SQLite Macet Saat Write Bareng: Penyebab dan Solusi Single-Writer](/guides/id/sqlite-macet-ditulis-bareng-bareng).
 
 Seluruh kode benchmark dan angka mentah dari pengukuran di atas tersedia di [rust-sqlite-postgres-bench](https://github.com/maulanashalihin/rust-sqlite-postgres-bench) (`src/bin/sqlite_tune.rs` untuk perbandingan profil PRAGMA). Jika hasil pengukuran di VPS atau HDD milikmu berbeda, gunakan angka tersebut sebagai patokan karakter mesinmu sendiri.

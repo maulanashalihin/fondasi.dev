@@ -41,6 +41,26 @@ const related = guide.data.relatedProject
         <Content />
       </div>
 
+      <script is:inline>
+        // Auto-fit same-origin PlanetScale animation iframes (.ps-anim) to
+        // their content height; their internal layout changes with width.
+        function fitPsAnims() {
+          document.querySelectorAll('iframe.ps-anim').forEach((f) => {
+            try {
+              const d = f.contentDocument;
+              if (d && d.documentElement) {
+                f.style.height = d.documentElement.scrollHeight + 'px';
+              }
+            } catch (e) { /* cross-origin or not loaded yet */ }
+          });
+        }
+        document.querySelectorAll('iframe.ps-anim').forEach((f) => {
+          f.addEventListener('load', fitPsAnims);
+        });
+        window.addEventListener('resize', fitPsAnims);
+        window.addEventListener('load', fitPsAnims);
+      </script>
+
       {related && (
         <aside class="article-callout">
           <span class="card-index">REFERENCE IMPLEMENTATION</span>
