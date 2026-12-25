@@ -57,9 +57,11 @@ Blood is pre-alpha upstream: no compatibility promise before 1.0, and `std.crypt
 ## Get it
 
 ```sh
-fondasi setup --blood        # installs Blood v0.0.22+
+curl -fsSL https://fondasi.dev/install.sh | sh -s -- --blood
 fondasi new blood my-app     # clones the starter, .git stripped
-cd my-app && ./scripts/dev.sh dev
+cd my-app && ./scripts/dev.sh dev   # → http://localhost:8082
 ```
+
+The one-liner installs the `fondasi` CLI and runs `fondasi setup --blood` (Blood v0.0.22+, pinned); `fondasi new blood` then clones the starter — `dev.sh` fetches dependencies and builds on first run, no manual steps.
 
 Or clone [maulanashalihin/fondasi-blood](https://github.com/maulanashalihin/fondasi-blood) directly (v0.1.0 is tagged). The `fondasi` CLI gained the Blood stack in [cli-v0.2.0](https://github.com/maulanashalihin/fondasi-cli/releases/tag/cli-v0.2.0): `fondasi setup --blood`, `fondasi new blood`, and a `doctor` row. Same philosophy as the other two starters — one process, one SQLite file, secure on day one — now in a third language.
