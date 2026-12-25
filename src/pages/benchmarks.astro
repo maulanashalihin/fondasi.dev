@@ -136,10 +136,10 @@ import { benchSeries, benchFrames } from '../data/benchRace';
         </div>
         <p style="color: var(--text-muted); font-size: 0.92rem;">
           Takeaway: the one workload with identical semantics — <code>/bench/notes</code> — separates the
-          stacks cleanly on writes (Blood FFI shim with group commit ~107k/s, rusqlite on ntex ~78k/s, bun:sqlite ~22k/s, pure-Go
-          SQLite ~49k/s post-integration, each with its own shipped pragmas) while reads land at ~137k for Blood, ~100k for Rust (ntex), 88k for
-          Go and ~41k for single-threaded Bun. Full-page SSR favors Blood's inline+worker render on home (~134k) and Askama on ntex at
-          login (~159k vs Blood ~140k), both over templ (Go, ~49k home) and React in-process SSR (Dulak, ~37–49k).
+          stacks cleanly on writes (Blood FFI shim with group commit ~110k/s, rusqlite on ntex ~78k/s, bun:sqlite ~22k/s, pure-Go
+          SQLite ~49k/s post-integration, each with its own shipped pragmas) while reads land at ~140k for Blood, ~100k for Rust (ntex), 88k for
+          Go and ~41k for single-threaded Bun. Full-page SSR favors Blood's inline+worker render on home (~133k) and Askama on ntex at
+          login (~159k vs Blood ~146k), both over templ (Go, ~49k home) and React in-process SSR (Dulak, ~37–49k).
           Authed-page and static rows have different shapes per starter — read them as page cost, with the mapping
           table above as the legend. Dulak re-runs swung ±30% on some endpoints while macOS Spotlight/dasd worked
           in the background, so cross-starter gaps smaller than that are noise.

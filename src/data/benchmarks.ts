@@ -11,14 +11,14 @@ export const measuredOn =
   'Go (integrated) + Rust (ntex) + Blood (FFI rewrite): December 25, 2026 · Dulak: December 13, 2026 — same box (Apple M4, 10 cores), localhost, wrk -t4 -c100 -d10s';
 
 export const benchMethod =
-  'Release binaries (Go 1.27.5, rustc 1.100.1), APP_ENV=dev, fresh DBs on /tmp, 100 seeded rows, login-once cookie reuse for authed pages. Dulak ran in production mode (NODE_ENV=production, prebuilt dist) with RATE_LIMIT_*_MAX=1000000 via env. POST /bench/notes rows are count-verified (row delta / ~10s, matches wrk rate within 1%). Rust across 2 runs; Dulak cells use the quietest-window run — re-runs under macOS background load (Spotlight/dasd) swung ±30% on some Dulak endpoints, so read Dulak-vs-Dulak deltas loosely and cross-starter gaps conservatively. Rust column re-measured December 25, 2026 on the ntex rewrite under the identical protocol (fresh DBs, 100 seeded rows, login-once cookie, ACCESS_LOG on); the previous axum build re-run the same day landed within 13% of its Dec 13 values on every endpoint (GET /healthz 92.7k vs 93k published), so the cross-date comparison holds within that drift. Go column re-measured December 25, 2026 on the integrated performance build (group-commit writer, prepared-statement cache, in-memory static assets) under the identical protocol; the pre-integration binary re-run the same day measured healthz 114k, home 53k, login 76k, bench-read 77k, static 81k and writes 5.6k/s, so read/write/static deltas are integration effects while healthz/home/login stayed within noise (templ-bound). Blood column measured December 25, 2026 on the FFI rewrite under the identical protocol (fresh DBs, 100 seeded rows, login-once cookie); parity adjustments landed first so workloads match — PER_PAGE=10 pagination, DB-ping /healthz, and a /bench/notes harness in a temporary external copy whose responses are byte-identical to Rust\'s (the app ships no bench endpoint). Rust same-day calibration: healthz 107k vs 116k published, bench-write ~64k/s vs ~77.9k/s, all other rows within 10% — read Blood-vs-Rust deltas with that drift in mind.';
+  'Release binaries (Go 1.27.5, rustc 1.100.1), APP_ENV=dev, fresh DBs on /tmp, 100 seeded rows, login-once cookie reuse for authed pages. Dulak ran in production mode (NODE_ENV=production, prebuilt dist) with RATE_LIMIT_*_MAX=1000000 via env. POST /bench/notes rows are count-verified (row delta / ~10s, matches wrk rate within 1%). Rust across 2 runs; Dulak cells use the quietest-window run — re-runs under macOS background load (Spotlight/dasd) swung ±30% on some Dulak endpoints, so read Dulak-vs-Dulak deltas loosely and cross-starter gaps conservatively. Rust column re-measured December 25, 2026 on the ntex rewrite under the identical protocol (fresh DBs, 100 seeded rows, login-once cookie, ACCESS_LOG on); the previous axum build re-run the same day landed within 13% of its Dec 13 values on every endpoint (GET /healthz 92.7k vs 93k published), so the cross-date comparison holds within that drift. Go column re-measured December 25, 2026 on the integrated performance build (group-commit writer, prepared-statement cache, in-memory static assets) under the identical protocol; the pre-integration binary re-run the same day measured healthz 114k, home 53k, login 76k, bench-read 77k, static 81k and writes 5.6k/s, so read/write/static deltas are integration effects while healthz/home/login stayed within noise (templ-bound). Blood column measured December 25, 2026 on the FFI rewrite (Blood v0.0.23) under the identical protocol (fresh DBs, 100 seeded rows, login-once cookie); parity adjustments landed first so workloads match — PER_PAGE=10 pagination, DB-ping /healthz, and a /bench/notes harness in a temporary external copy whose responses are byte-identical to Rust\'s (the app ships no bench endpoint). Rust same-day calibration: healthz 102k vs 116k published, bench-write ~63k/s vs ~77.9k/s, all other rows within 6% — read Blood-vs-Rust deltas with that drift in mind.';
 
 export const runtimeRows: BenchmarkRow[] = [
   {
     endpoint: 'GET /health(z) (DB ping)',
     go: '110k rps',
     rust: '116k rps',
-    blood: '152k rps',
+    blood: '150k rps',
     dulak: '37k rps',
     note: 'Machine baseline. Go = integrated build (Dec 25; pre-integration same-day re-run: 114k — the ping path was untouched by the integration); Dulak re-runs agreed within ~5%. Rust = ntex stack (Dec 25 re-measure; axum build same-day calibration: 92.7k). Blood = FFI rewrite: /healthz SELECT 1 ping on the worker pool, byte-identical response.',
   },
@@ -26,7 +26,7 @@ export const runtimeRows: BenchmarkRow[] = [
     endpoint: 'GET / (SSR home)',
     go: '49k rps',
     rust: '101k rps',
-    blood: '134k rps',
+    blood: '133k rps',
     dulak: '37k rps',
     note: 'Full SSR render: Askama on ntex (Rust) vs templ (Go) vs React in-process SSR (Dulak). Go home is templ-bound (20.2KB page) and was not changed by the integration.',
   },
@@ -34,7 +34,7 @@ export const runtimeRows: BenchmarkRow[] = [
     endpoint: 'GET /login (SSR form)',
     go: '74k rps',
     rust: '159k rps',
-    blood: '140k rps',
+    blood: '146k rps',
     dulak: '49k rps',
     note: 'Public SSR page, no store. Dulak pays react-dom/server renderToString per request.',
   },
@@ -42,7 +42,7 @@ export const runtimeRows: BenchmarkRow[] = [
     endpoint: 'GET authed page (cookie)',
     go: '22k rps',
     rust: '65k rps',
-    blood: '104k rps',
+    blood: '89k rps',
     dulak: '45k rps',
     note: 'Go/Rust/Blood: /todos (2 SELECTs, 100 seeded rows + SSR). Dulak: /dashboard (userCount + 5 recent users + SSR). Shapes differ — read as page cost, not query cost. Go re-measured Dec 25 on the current page design (100-row todo SSR dominates). Blood gained PER_PAGE=10 pagination parity Dec 25 (fetch 10 + COUNT, render 10) before measuring.',
   },
@@ -50,7 +50,7 @@ export const runtimeRows: BenchmarkRow[] = [
     endpoint: 'POST /logout (cookie)',
     go: '43k rps',
     rust: '148k rps',
-    blood: '136k rps',
+    blood: '142k rps',
     dulak: '46k rps',
     note: 'Session delete + redirect on all three. First request burns the cookie; rest are sessionless redirects.',
   },
@@ -58,7 +58,7 @@ export const runtimeRows: BenchmarkRow[] = [
     endpoint: 'GET static asset',
     go: '106k rps',
     rust: '78k rps',
-    blood: '226k rps',
+    blood: '229k rps',
     dulak: '33k rps',
     note: 'Go/Rust/Blood: /static/favicon.svg (472B; Blood byte-identical except its red slab). Dulak: /assets/app-*.css (15.6KB hashed). Different bytes — measures asset pipeline, not raw speed. Go serves hashed assets from memory post-integration; Blood answers inline from the reactor.',
   },
@@ -66,7 +66,7 @@ export const runtimeRows: BenchmarkRow[] = [
     endpoint: 'GET /bench/notes (newest 10 as JSON, no auth)',
     go: '88k rps',
     rust: '100k rps',
-    blood: '137k rps',
+    blood: '140k rps',
     dulak: '41k rps',
     note: 'Pure HTTP+DB read, identical semantics via a temporary, uncommitted Dulak endpoint (reverted after the run). Dulak read swung 36–75k across runs under background load; published = quietest window. Rust = ntex inline per-worker reads (axum calibration same day: 75.8k). Go reads via cached prepared statements post-integration. Blood responses verified byte-identical to Rust\'s (SHA-256) before measuring.',
   },
@@ -74,9 +74,9 @@ export const runtimeRows: BenchmarkRow[] = [
     endpoint: 'POST /bench/notes (INSERT, count-verified /s)',
     go: '~49.0k/s',
     rust: '~77.9k/s',
-    blood: '~107k/s',
+    blood: '~110k/s',
     dulak: '~21.9k/s',
-    note: 'Single-row INSERT, validated JSON. Counts verified via row delta (Go 100→490,341 integrated Dec 25; pre-integration same-day ~56k rows; Rust-axum 100→183,450; Rust-ntex 100→779,491; Dulak 100→219,302). Rust-ntex writes go through one writer thread with group commit (batched transactions, reply after commit); Go integrated writes use the same pattern on modernc (batched transaction, reply after commit). Each stack keeps its own SQLite pragmas. Blood runs: 94.9k/s and 119.6k/s count-verified (variance noted) via its group-commit writer on the FFI shim.',
+    note: 'Single-row INSERT, validated JSON. Counts verified via row delta (Go 100→490,341 integrated Dec 25; pre-integration same-day ~56k rows; Rust-axum 100→183,450; Rust-ntex 100→779,491; Dulak 100→219,302). Rust-ntex writes go through one writer thread with group commit (batched transactions, reply after commit); Go integrated writes use the same pattern on modernc (batched transaction, reply after commit). Each stack keeps its own SQLite pragmas. Blood runs: 100.9k/s and 118.4k/s count-verified (variance noted) via its group-commit writer on the FFI shim.',
   },
 ];
 
@@ -85,14 +85,14 @@ export const buildRows: BenchmarkRow[] = [
     endpoint: 'Cold build (empty build cache)',
     go: '~8.1s (empty GOCACHE)',
     rust: '~80s release (empty target dir, fat LTO)',
-    blood: '~24s release (fresh clone incl. dep fetch, amalgamation + full LTO)',
+    blood: '~22s release (fresh clone incl. dep fetch, amalgamation + full LTO)',
     dulak: '~2.6s (fresh bun install + AOT compile, Bun 1.5.0+; JIT default needs no compile)',
   },
   {
     endpoint: 'Incremental rebuild',
     go: '0.15s',
     rust: '45s release (fat LTO relink) / 1.6s debug',
-    blood: '~20s release (amalgamation recompiles each build)',
+    blood: '~19s release rebuild (amalgamation recompiles each build)',
     dulak: 'instant (--watch rebuilds client assets)',
   },
   {
@@ -124,7 +124,7 @@ export const dxRows: MatrixRow[] = [
     criterion: 'Language prerequisite',
     go: 'Go 1.26+',
     rust: 'Rust 1.85+ via rustup',
-    blood: 'Blood v0.0.22+ (official installer)',
+    blood: 'Blood v0.0.23+ (official installer)',
     dulak: 'Bun 1.4+ (TypeScript); 1.5.0+ for AOT compile',
   },
   {
@@ -322,7 +322,7 @@ export const decisions = [  {
     pick: 'fondasi-blood',
     when: 'Smallest binary, boldest language bet',
     detail:
-      '3.5MB release binary; on the Dec 25 FFI rewrite it leads the identical-semantics rows (bench-read 137k, count-verified writes ~107k/s) and most SSR rows against fondasi-rust on ntex, with byte-identical /healthz and /bench/notes responses. Pick when the team wants Blood and accepts a pre-alpha toolchain — std.crypto stays a labelled swap point.',
+      '3.5MB release binary; on the Dec 25 FFI rewrite (Blood v0.0.23) it leads the identical-semantics rows (bench-read 140k, count-verified writes ~110k/s) and most SSR rows against fondasi-rust on ntex, with byte-identical /healthz and /bench/notes responses. Pick when the team wants Blood and accepts a pre-alpha toolchain — std.crypto stays a labelled swap point.',
   },
   {
     pick: 'dulak',
