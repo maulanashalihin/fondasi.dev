@@ -1,6 +1,6 @@
 ---
-title: "fondasi-go Got 8.7× Faster Writes Without Changing a Single Framework"
-description: "On Dec 25, 2026 fondasi-go kept chi, modernc SQLite, templ and sqlc — and changed three patterns instead: group-commit writes (5.6k → 49.0k inserts/s count-verified), cached prepared statements (bench-read 77k → 88k), and in-memory static assets (81k → 106k). Same protocol as the Dec 13 benchmark; the Dec 13 Go column is replaced with the integrated re-measure."
+title: "fondasi-go's Writes Got 8.7× Faster Without Changing the Framework. The Trick Was a Queue."
+description: "fondasi-go kept chi, modernc SQLite, templ and sqlc — every framework stayed exactly as it was — yet count-verified writes jumped 8.7×, and the read and static paths got faster too. So what actually changed? Re-measured under the Dec 13 protocol; the Dec 13 Go column on the benchmarks page is replaced."
 category: "performance"
 publishedAt: "2026-12-25"
 readingTime: "9 min read"
