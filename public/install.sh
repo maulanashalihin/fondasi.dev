@@ -5,7 +5,7 @@
 #   curl -fsSL https://fondasi.dev/install.sh | sh -s -- --rust --dry-run
 #
 # Selection (forwarded to `fondasi setup`):
-#   --go / --rust / --all (default: all)
+#   --go / --rust / --blood / --all (default: all)
 #   --dry-run    print the plan without changing anything
 #   --help       usage
 #
@@ -25,8 +25,8 @@ die() { say "error: $*"; exit 1; }
 
 usage() {
   cat <<'USAGE'
-usage: install.sh [--go|--rust|--all] [--dry-run] [--help]
-  --go / --rust / --all  which stack(s) to set up (default: all)
+usage: install.sh [--go|--rust|--blood|--all] [--dry-run] [--help]
+  --go / --rust / --blood / --all  which stack(s) to set up (default: all)
   --dry-run              print the plan without changing anything
 environment: FONDASI_VERSION (default: latest cli-v* release)
 USAGE
@@ -36,7 +36,7 @@ SETUP_ARGS=""
 DRY_RUN=0
 while [ $# -gt 0 ]; do
   case "$1" in
-    --go|--rust|--all) SETUP_ARGS="$SETUP_ARGS $1"; shift ;;
+    --go|--rust|--blood|--all) SETUP_ARGS="$SETUP_ARGS $1"; shift ;;
     --dry-run) DRY_RUN=1; SETUP_ARGS="$SETUP_ARGS $1"; shift ;;
     -h|--help) usage; exit 0 ;;
     *) usage >&2; die "unknown argument: $1" ;;
