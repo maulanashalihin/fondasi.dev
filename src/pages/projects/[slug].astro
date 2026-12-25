@@ -90,6 +90,8 @@ const relatedGuides = (await getCollection('guides')).filter(
           ))}
         </ul>
 
+        {project.repoUrl && (
+          <>
         <h2>Quick Start</h2>
         {project.quickstartInstall ? (
           <>
@@ -111,6 +113,8 @@ const relatedGuides = (await getCollection('guides')).filter(
               <li style="margin-bottom: 0.25rem;">{note}</li>
             ))}
           </ul>
+        )}
+          </>
         )}
       </div>
     </div>
