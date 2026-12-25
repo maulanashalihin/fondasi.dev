@@ -151,7 +151,7 @@ export const projects: ProjectItem[] = [
     quickstartInstall: `curl -fsSL https://fondasi.dev/install.sh | sh -s -- --blood`,
     quickstart: `fondasi new blood my-app
 # open my-app in your AI agent and say "run the dev server"
-# or run it yourself: cd my-app && ./scripts/dev.sh dev   # http://localhost:8081`,
+# or run it yourself: cd my-app && ./scripts/dev.sh dev   # http://localhost:8082`,
     quickstartNotes: [
       'Installer covers Blood v0.0.22+ — needs curl + git, plus Clang 16+ (Linux) / Xcode CLT (macOS).',
       'Verify anytime with fondasi doctor · update the CLI with fondasi self-update.',
