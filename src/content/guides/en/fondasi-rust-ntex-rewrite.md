@@ -77,6 +77,6 @@ Honesty section, three items:
 
 ## What shipped
 
-`main` is now the ntex build (`ee30c7d`); `axum-main` holds the last Axum commit (`d84ec51`) pushed to origin as the rollback. 187 tests pass, clippy is clean with `-D warnings`, and the [benchmarks page](/benchmarks) carries the re-measured Rust column with its Dec 25 provenance stated — Go and Dulak keep their Dec 13 values, calibration row included.
+`main` is now the ntex build (`ee30c7d`); `axum-main` holds the last Axum commit (`d84ec51`) pushed to origin as the rollback. 187 tests pass, clippy is clean with `-D warnings`, and the [benchmarks page](/benchmarks) carries the re-measured Rust column with its Dec 25 provenance stated — Dulak keeps its Dec 13 values, calibration row included; the Go column was since re-measured on its integrated performance build (see the [fondasi-go guide](/guides/en/fondasi-go-performance-rewrite)).
 
 The pattern this series keeps re-deriving is not framework-specific: SQLite wants concurrent inline readers and one queued writer, and it rewards whoever gives it exactly that shape. ntex is simply the first Rust framework whose execution model makes that shape the natural one instead of a fight against the type system.

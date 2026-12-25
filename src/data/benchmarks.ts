@@ -7,67 +7,67 @@ export interface BenchmarkRow {
 }
 
 export const measuredOn =
-  'Go + Dulak: December 13, 2026 · Rust (ntex): December 25, 2026 — same box (Apple M4, 10 cores), localhost, wrk -t4 -c100 -d10s';
+  'Go (integrated) + Rust (ntex): December 25, 2026 · Dulak: December 13, 2026 — same box (Apple M4, 10 cores), localhost, wrk -t4 -c100 -d10s';
 
 export const benchMethod =
-  'Release binaries (go1.27.4, rustc 1.100.1), APP_ENV=dev, fresh DBs on /tmp, 100 seeded rows, login-once cookie reuse for authed pages. Dulak ran in production mode (NODE_ENV=production, prebuilt dist) with RATE_LIMIT_*_MAX=1000000 via env. POST /bench/notes rows are count-verified (row delta / ~10s, matches wrk rate within 1%). Go numbers confirmed across 3 runs; Rust across 2; Dulak cells use the quietest-window run — re-runs under macOS background load (Spotlight/dasd) swung ±30% on some Dulak endpoints, so read Dulak-vs-Dulak deltas loosely and cross-starter gaps conservatively. Rust column re-measured December 25, 2026 on the ntex rewrite under the identical protocol (fresh DBs, 100 seeded rows, login-once cookie, ACCESS_LOG on); the previous axum build re-run the same day landed within 13% of its Dec 13 values on every endpoint (GET /healthz 92.7k vs 93k published), so the cross-date comparison holds within that drift.';
+  'Release binaries (Go 1.27.5, rustc 1.100.1), APP_ENV=dev, fresh DBs on /tmp, 100 seeded rows, login-once cookie reuse for authed pages. Dulak ran in production mode (NODE_ENV=production, prebuilt dist) with RATE_LIMIT_*_MAX=1000000 via env. POST /bench/notes rows are count-verified (row delta / ~10s, matches wrk rate within 1%). Rust across 2 runs; Dulak cells use the quietest-window run — re-runs under macOS background load (Spotlight/dasd) swung ±30% on some Dulak endpoints, so read Dulak-vs-Dulak deltas loosely and cross-starter gaps conservatively. Rust column re-measured December 25, 2026 on the ntex rewrite under the identical protocol (fresh DBs, 100 seeded rows, login-once cookie, ACCESS_LOG on); the previous axum build re-run the same day landed within 13% of its Dec 13 values on every endpoint (GET /healthz 92.7k vs 93k published), so the cross-date comparison holds within that drift. Go column re-measured December 25, 2026 on the integrated performance build (group-commit writer, prepared-statement cache, in-memory static assets) under the identical protocol; the pre-integration binary re-run the same day measured healthz 114k, home 53k, login 76k, bench-read 77k, static 81k and writes 5.6k/s, so read/write/static deltas are integration effects while healthz/home/login stayed within noise (templ-bound).';
 
 export const runtimeRows: BenchmarkRow[] = [
   {
     endpoint: 'GET /health(z) (DB ping)',
-    go: '39k rps',
+    go: '110k rps',
     rust: '116k rps',
     dulak: '37k rps',
-    note: 'Machine baseline. Go confirmed across 3 runs (38–39k); Dulak re-runs agreed within ~5%. Rust = ntex stack (Dec 25 re-measure; axum build same-day calibration: 92.7k).',
+    note: 'Machine baseline. Go = integrated build (Dec 25; pre-integration same-day re-run: 114k — the ping path was untouched by the integration); Dulak re-runs agreed within ~5%. Rust = ntex stack (Dec 25 re-measure; axum build same-day calibration: 92.7k).',
   },
   {
     endpoint: 'GET / (SSR home)',
-    go: '41k rps',
+    go: '49k rps',
     rust: '101k rps',
     dulak: '37k rps',
-    note: 'Full SSR render: Askama on ntex (Rust) vs templ (Go) vs React in-process SSR (Dulak).',
+    note: 'Full SSR render: Askama on ntex (Rust) vs templ (Go) vs React in-process SSR (Dulak). Go home is templ-bound (20.2KB page) and was not changed by the integration.',
   },
   {
     endpoint: 'GET /login (SSR form)',
-    go: '41k rps',
+    go: '74k rps',
     rust: '159k rps',
     dulak: '49k rps',
     note: 'Public SSR page, no store. Dulak pays react-dom/server renderToString per request.',
   },
   {
     endpoint: 'GET authed page (cookie)',
-    go: '34k rps',
+    go: '22k rps',
     rust: '65k rps',
     dulak: '45k rps',
-    note: 'Go/Rust: /todos (2 SELECTs, 100 seeded rows + SSR). Dulak: /dashboard (userCount + 5 recent users + SSR). Shapes differ — read as page cost, not query cost.',
+    note: 'Go/Rust: /todos (2 SELECTs, 100 seeded rows + SSR). Dulak: /dashboard (userCount + 5 recent users + SSR). Shapes differ — read as page cost, not query cost. Go re-measured Dec 25 on the current page design (100-row todo SSR dominates).',
   },
   {
     endpoint: 'POST /logout (cookie)',
-    go: '50k rps',
+    go: '43k rps',
     rust: '148k rps',
     dulak: '46k rps',
     note: 'Session delete + redirect on all three. First request burns the cookie; rest are sessionless redirects.',
   },
   {
     endpoint: 'GET static asset',
-    go: '86k rps',
+    go: '106k rps',
     rust: '78k rps',
     dulak: '33k rps',
-    note: 'Go/Rust: /static/favicon.svg (472B). Dulak: /assets/app-*.css (15.6KB hashed). Different bytes — measures asset pipeline, not raw speed.',
+    note: 'Go/Rust: /static/favicon.svg (472B). Dulak: /assets/app-*.css (15.6KB hashed). Different bytes — measures asset pipeline, not raw speed. Go serves hashed assets from memory post-integration.',
   },
   {
     endpoint: 'GET /bench/notes (newest 10 as JSON, no auth)',
-    go: '81k rps',
+    go: '88k rps',
     rust: '100k rps',
     dulak: '41k rps',
-    note: 'Pure HTTP+DB read, identical semantics via a temporary, uncommitted Dulak endpoint (reverted after the run). Dulak read swung 36–75k across runs under background load; published = quietest window. Rust = ntex inline per-worker reads (axum calibration same day: 75.8k).',
+    note: 'Pure HTTP+DB read, identical semantics via a temporary, uncommitted Dulak endpoint (reverted after the run). Dulak read swung 36–75k across runs under background load; published = quietest window. Rust = ntex inline per-worker reads (axum calibration same day: 75.8k). Go reads via cached prepared statements post-integration.',
   },
   {
     endpoint: 'POST /bench/notes (INSERT, count-verified /s)',
-    go: '~8.0k/s',
+    go: '~49.0k/s',
     rust: '~77.9k/s',
     dulak: '~21.9k/s',
-    note: 'Single-row INSERT, validated JSON. Counts verified via row delta (Go 100→80,782; Rust-axum 100→183,450; Rust-ntex 100→779,491; Dulak 100→219,302). Rust-ntex writes go through one writer thread with group commit (batched transactions, reply after commit). Each stack keeps its own SQLite pragmas.',
+    note: 'Single-row INSERT, validated JSON. Counts verified via row delta (Go 100→490,341 integrated Dec 25; pre-integration same-day ~56k rows; Rust-axum 100→183,450; Rust-ntex 100→779,491; Dulak 100→219,302). Rust-ntex writes go through one writer thread with group commit (batched transactions, reply after commit); Go integrated writes use the same pattern on modernc (batched transaction, reply after commit). Each stack keeps its own SQLite pragmas.',
   },
 ];
 
@@ -86,7 +86,7 @@ export const buildRows: BenchmarkRow[] = [
   },
   {
     endpoint: 'Binary / artifact',
-    go: '18.6MB (go1.27.4)',
+    go: '18.7MB (go1.27.5)',
     rust: '12.3MB release (ntex, fat LTO)',
     dulak: '83.8MB AOT binary (macOS arm64, assets embedded); Bun runtime + dist/ by default (JIT)',
   },
@@ -272,7 +272,7 @@ export const decisions = [  {
     pick: 'fondasi-go',
     when: 'Fastest iteration loop, smallest CI bill',
     detail:
-      'Builds in ~5s, CI in ~1 min, sqlc codegen for fast query iteration. Pick when the team knows Go and wants idea-to-production speed on a $6 VPS.',
+      'Cold-builds in ~8s, rebuilds in ~0.2s, CI in ~1 min, sqlc codegen for fast query iteration; the integrated build runs group-commit writes at ~49k inserts/s on the same modernc stack. Pick when the team knows Go and wants idea-to-production speed on a $6 VPS.',
   },
   {
     pick: 'fondasi-rust',
