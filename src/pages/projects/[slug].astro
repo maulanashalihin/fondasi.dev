@@ -40,9 +40,11 @@ const relatedGuides = (await getCollection('guides')).filter(
       <p>{project.description}</p>
 
       <div class="cta-row" style="margin-top: 1.75rem; margin-bottom: 0;">
-        <a href={project.repoUrl} target="_blank" rel="noopener noreferrer" class="btn btn-primary">
-          View on GitHub &rarr;
-        </a>
+        {project.repoUrl && (
+          <a href={project.repoUrl} target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+            View on GitHub &rarr;
+          </a>
+        )}
         {project.liveUrl && (
           <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
             {project.liveLabel ?? 'Live Demo'} &rarr;

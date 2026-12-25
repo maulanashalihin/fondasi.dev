@@ -21,7 +21,7 @@ export interface ProjectItem {
   quickstartNotes?: string[];
   quickstartInstall?: string;
   quickstartInstallWindows?: string;
-  repoUrl: string;
+  repoUrl?: string; // omitted for private repos (live URL only)
   liveUrl?: string;
   liveLabel?: string;
 }
@@ -231,5 +231,44 @@ just dev   # http://localhost:8081 (cargo watch auto-reload)`,
     repoUrl: 'https://github.com/maulanashalihin/slugpost-rust',
     liveUrl: 'https://slugpost.com',
     liveLabel: 'slugpost.com',
+  },
+  {
+    slug: 'setorku',
+    name: 'setorku',
+    logo: '/logos/setorku.webp',
+    badge: 'Kids Hifz App',
+    license: 'Private',
+    tagline: 'Memorize the Qur’an by listening, following, and depositing — verified on-device',
+    description:
+      'React PWA + ntex/SQLite API. Children listen to a verse, read it aloud, link verse blocks from memory, then deposit a whole surah in one take — verified on-device by Tilawa. Audio never leaves the device.',
+    overview: [
+      'SetorKu is a Qur’an memorization companion for Indonesian children, built around a simple ladder: Dengar (listen), Ikuti (follow along reading aloud), Sambung Blok (link a block of verses from memory), then Setor Surah — one whole surah, first verse to last, with the text hidden. A verse only counts as independently memorized (mandiri) after a clean full-surah deposit; practice never inflates status, and unclear audio is never punished.',
+      'Around the ladder sit six verse-arranging games, two-device and online races (matchmaking plus private rooms up to six players), a daily target with Berlian points and leaderboards, and a parent rapor with per-verse evidence, medals, and printable certificates. Everything runs offline-first as a PWA — Qur’an data and fonts are cached, murottal audio streams with a device-TTS fallback — and children’s recitation audio is processed on-device and never uploaded or stored.',
+    ],
+    stack: ['React 19', 'TanStack Router', 'Vite PWA', 'Tailwind CSS v4', 'Tilawa (on-device)', 'ntex + SQLite API'],
+    highlights: [
+      'On-device recitation verification (Tilawa): children’s audio never leaves the device and is never stored.',
+      'Method ladder from listening to a full-surah deposit, plus arranging games and online verse races with parent-visible evidence (rapor).',
+      'Offline-first PWA, also packaged for Android/Play Store — wake-lock keeps the screen on during recitation and race sessions.',
+    ],
+    architecture: [
+      { layer: 'Client', choice: 'React 19 SPA (TanStack Router) + Vite PWA', notes: 'Offline shell with precached app data; service-worker update prompt; lazy per-juz Qur’an data (114 surahs, 6,236 verses).' },
+      { layer: 'Verification', choice: 'Tilawa on-device (@tilawa/core)', notes: 'Recitation assessment runs locally; audio is never uploaded. Verse status rises to mandiri only from a clean full-surah deposit.' },
+      { layer: 'API & Sync', choice: 'setorku-api (ntex + SQLite)', notes: 'Parent account, up to 5 child profiles, cross-device sync, Berlian points/leaderboards, and online race matchmaking/rooms.' },
+      { layer: 'Audio', choice: 'Local files → equran CDN → device TTS', notes: 'Per-verse murottal with automatic fallbacks; audio is deliberately not precached.' },
+    ],
+    securityDefaults: [
+      'Children’s recitation audio is processed on-device — never uploaded, never stored.',
+      'Parent account gates child profiles (Google sign-in); at most 5 child profiles per account.',
+      'Rate limiting on auth/install endpoints; per-install UUIDv7 IDs keep devices separate without accounts on the child side.',
+    ],
+    quickstart: `npm install
+npm run dev   # http://localhost:5173`,
+    quickstartNotes: [
+      'Full PWA preview: npm run build && npm run preview.',
+      'Accounts, sync, and online races use the separate setorku-api service; the SPA also runs standalone offline.',
+    ],
+    liveUrl: 'https://setorku.app/',
+    liveLabel: 'setorku.app',
   },
 ];

@@ -55,9 +55,11 @@ import { projects } from '../../data/projects';
 
           <div class="project-links">
             <a href={`/projects/${project.slug}`}>View full details &rarr;</a>
-            <a href={project.repoUrl} target="_blank" rel="noopener noreferrer">
-              Source on GitHub &rarr;
-            </a>
+            {project.repoUrl && (
+              <a href={project.repoUrl} target="_blank" rel="noopener noreferrer">
+                Source on GitHub &rarr;
+              </a>
+            )}
             {project.liveUrl && (
               <a href={project.liveUrl} target="_blank" rel="noopener noreferrer">
                 Visit {project.liveLabel ?? 'Live Site'} &rarr;
