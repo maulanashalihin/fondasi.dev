@@ -48,7 +48,7 @@ The `/bench/notes` rows needed the same discipline: Blood has no such endpoint i
 
 Login (−12% vs Rust, despite a 3.3KB page against Rust's 9.5KB) and logout (−7%) go to ntex. The static favicon row (226k vs 73k) mostly measures pipelines, not raw speed: Blood answers from an inline reactor constant while Rust serves a file through middleware with the access log on. Home and todos pages differ in template weight (10.0KB vs 20.3KB; 15.6KB vs 38.8KB), so those rows measure each starter's own rendering cost — the mapping table on the [benchmarks page](/benchmarks) is the legend.
 
-Two sizes worth knowing: the release binary is 3.6MB against Rust's 12.3MB, and cold boot to first traffic measured 58ms against 61ms on the same box. A warm release build (amalgamation included) took ~20s when timed on this box.
+Two sizes worth knowing: the release binary is 3.5MB against Rust's 12.3MB, and cold boot to first traffic measured 58ms against 61ms on the same box. A fresh-clone release build (dependency fetch included) took ~24s here; an immediate rebuild ~20s.
 
 ## The catch, stated plainly
 

@@ -85,7 +85,7 @@ export const buildRows: BenchmarkRow[] = [
     endpoint: 'Cold build (empty build cache)',
     go: '~8.1s (empty GOCACHE)',
     rust: '~80s release (empty target dir, fat LTO)',
-    blood: '~20s release (warm toolchain store, amalgamation incl.; empty-store cold not measured)',
+    blood: '~24s release (fresh clone incl. dep fetch, amalgamation + full LTO)',
     dulak: '~2.6s (fresh bun install + AOT compile, Bun 1.5.0+; JIT default needs no compile)',
   },
   {
@@ -99,7 +99,7 @@ export const buildRows: BenchmarkRow[] = [
     endpoint: 'Binary / artifact',
     go: '18.7MB (go1.27.5)',
     rust: '12.3MB release (ntex, fat LTO)',
-    blood: '3.6MB release (opt 3, full LTO)',
+    blood: '3.5MB release (opt 3, full LTO)',
     dulak: '83.8MB AOT binary (macOS arm64, assets embedded); Bun runtime + dist/ by default (JIT)',
   },
   {
@@ -322,7 +322,7 @@ export const decisions = [  {
     pick: 'fondasi-blood',
     when: 'Smallest binary, boldest language bet',
     detail:
-      '3.6MB release binary; on the Dec 25 FFI rewrite it leads the identical-semantics rows (bench-read 137k, count-verified writes ~107k/s) and most SSR rows against fondasi-rust on ntex, with byte-identical /healthz and /bench/notes responses. Pick when the team wants Blood and accepts a pre-alpha toolchain — std.crypto stays a labelled swap point.',
+      '3.5MB release binary; on the Dec 25 FFI rewrite it leads the identical-semantics rows (bench-read 137k, count-verified writes ~107k/s) and most SSR rows against fondasi-rust on ntex, with byte-identical /healthz and /bench/notes responses. Pick when the team wants Blood and accepts a pre-alpha toolchain — std.crypto stays a labelled swap point.',
   },
   {
     pick: 'dulak',
