@@ -11,18 +11,18 @@ On December 25, 2026, fondasi-rust replaced its entire web stack. Axum, hyper, t
 
 The headline: re-measured under the exact protocol on the [benchmarks page](/benchmarks) (Apple M4, `wrk -t4 -c100 -d10s`, 100 seeded rows, login-once cookie, access log on), the Rust column moved on every endpoint:
 
-| Endpoint | Go (Dec 13) | Dulak (Dec 13) | Rust on Axum (Dec 13) | Rust on ntex (Dec 25) |
-|---|---:|---:|---:|---:|
-| GET /healthz | 39k | 37k | 93k | **116k** |
-| GET / (SSR home) | 41k | 37k | 93k | **101k** |
-| GET /login | 41k | 49k | 93k | **159k** |
-| GET /todos (cookie) | 34k | 45k | 55k | **65k** |
-| POST /logout (cookie) | 50k | 46k | 77k | **148k** |
-| GET /static/favicon.svg | 86k | 33k | 76k | **78k** |
-| GET /bench/notes | 81k | 41k | 80k | **100k** |
-| POST /bench/notes (count-verified) | ~8.0k/s | ~21.9k/s | ~18.1k/s | **~77.9k/s** |
+| Endpoint | Rust on Axum (Dec 13) | Rust on ntex (Dec 25) |
+|---|---:|---:|
+| GET /healthz | 93k | **116k** |
+| GET / (SSR home) | 93k | **101k** |
+| GET /login | 93k | **159k** |
+| GET /todos (cookie) | 55k | **65k** |
+| POST /logout (cookie) | 77k | **148k** |
+| GET /static/favicon.svg | 76k | **78k** |
+| GET /bench/notes | 80k | **100k** |
+| POST /bench/notes (count-verified) | ~18.1k/s | **~77.9k/s** |
 
-Calibration, because the columns come from different days: the old Axum binary re-run the same morning landed within 13% of its published values on every endpoint (healthz 92.7k vs 93k published, bench-read 75.8k vs 80k, writes 16.3k/s vs 18.1k/s). Same box, same drift band — so the Rust column can sit in the same table as Go and Dulak honestly.
+Calibration, because the columns come from different days: the old Axum binary re-run the same morning landed within 13% of its published values on every endpoint (healthz 92.7k vs 93k published, bench-read 75.8k vs 80k, writes 16.3k/s vs 18.1k/s). Same box, same drift band — so the two Rust columns can sit side by side honestly.
 
 Under heavier load the gap widens where it matters most. At 512 concurrent connections, bench-read went 60.8k → 145.3k rps (−73% CPU per request), and bench-write went 13.6k → 91.4k rps with p99 latency collapsing from 727 ms to 21 ms. The write path was the real story, as usual in this series.
 
