@@ -1,5 +1,5 @@
 ---
-title: "STOP. Don't Replace Your Go Framework — Do This One Thing and Writes Go 8.7× Faster"
+title: "fondasi-go Got 8.7× Faster Writes Without Changing a Single Framework"
 description: "fondasi-go kept chi, modernc SQLite, templ and sqlc — every framework stayed exactly as it was — yet count-verified writes jumped 8.7×, and the read and static paths got faster too. So what actually changed? Re-measured under the Dec 13 protocol; the Dec 13 Go column on the benchmarks page is replaced."
 category: "performance"
 publishedAt: "2026-12-25"
