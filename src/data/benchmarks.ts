@@ -73,10 +73,10 @@ export const runtimeRows: BenchmarkRow[] = [
 
 export const buildRows: BenchmarkRow[] = [
   {
-    endpoint: 'Cold build',
+    endpoint: 'Release build (deps warm)',
     go: '5.5s',
-    rust: '~47s release (fat LTO, deps warm) / 15.7s debug',
-    dulak: 'no compile (bun install + build script)',
+    rust: '~47s release (fat LTO, deps warm, main crate only) / 15.7s debug',
+    dulak: 'no compile by default (bun install + build script); optional AOT via `bun compile` (Bun 1.5.0+)',
   },
   {
     endpoint: 'Incremental rebuild',
@@ -88,7 +88,7 @@ export const buildRows: BenchmarkRow[] = [
     endpoint: 'Binary / artifact',
     go: '18.6MB (go1.27.4)',
     rust: '12.3MB release (ntex, fat LTO)',
-    dulak: 'Bun runtime + dist/ (no single-binary by default)',
+    dulak: 'Bun runtime + dist/ by default (JIT); optional AOT single binary via `bun compile` (Bun 1.5.0+, host platform, assets embedded)',
   },
 ];
 
@@ -104,7 +104,7 @@ export const dxRows: MatrixRow[] = [
     criterion: 'Language prerequisite',
     go: 'Go 1.26+',
     rust: 'Rust 1.85+ via rustup',
-    dulak: 'Bun 1.4+ (TypeScript)',
+    dulak: 'Bun 1.4+ (TypeScript); 1.5.0+ for AOT compile',
   },
   {
     criterion: 'Scaffold',
@@ -176,13 +176,13 @@ export const opsRows: MatrixRow[] = [
     criterion: 'Deploy shape',
     go: 'One binary + one SQLite file',
     rust: 'One binary + one SQLite file',
-    dulak: 'Bun process + SQLite file + dist/ assets (Docker or systemd)',
+    dulak: 'Bun process + SQLite file + dist/ assets (Docker/systemd), or optional AOT binary + SQLite file (systemd)',
   },
   {
     criterion: 'Deploy flow',
     go: 'Cross-compile GOOS/GOARCH, hash-verify, 0.27s swap, server.prev rollback',
     rust: 'Cross-compile via zig wrappers, hash-verify, 0.27s swap, server.prev rollback live-tested',
-    dulak: 'docker compose up --build or bun run start behind supervisor',
+    dulak: 'docker compose up --build, bun run start behind supervisor, or `bun compile` AOT binary to systemd',
   },
   {
     criterion: 'Backup',
