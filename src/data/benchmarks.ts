@@ -90,6 +90,12 @@ export const buildRows: BenchmarkRow[] = [
     rust: '12.3MB release (ntex, fat LTO)',
     dulak: '83.8MB AOT binary (macOS arm64, assets embedded); Bun runtime + dist/ by default (JIT)',
   },
+  {
+    endpoint: 'Cold boot to first traffic (fresh DB)',
+    go: '~15ms',
+    rust: '~45ms',
+    dulak: '~32ms (AOT binary; ~125ms JIT)',
+  },
 ];
 
 export interface MatrixRow {
