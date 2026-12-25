@@ -73,10 +73,10 @@ export const runtimeRows: BenchmarkRow[] = [
 
 export const buildRows: BenchmarkRow[] = [
   {
-    endpoint: 'Release build (deps warm)',
-    go: '5.5s',
-    rust: '~47s release (fat LTO, deps warm, main crate only) / 15.7s debug',
-    dulak: 'no compile by default (bun install + build script); optional AOT via `bun compile` (Bun 1.5.0+)',
+    endpoint: 'Cold build (empty build cache)',
+    go: '~8.1s (empty GOCACHE)',
+    rust: '~80s release (empty target dir, fat LTO)',
+    dulak: '~2.6s (fresh bun install + AOT compile, Bun 1.5.0+; JIT default needs no compile)',
   },
   {
     endpoint: 'Incremental rebuild',
@@ -88,7 +88,7 @@ export const buildRows: BenchmarkRow[] = [
     endpoint: 'Binary / artifact',
     go: '18.6MB (go1.27.4)',
     rust: '12.3MB release (ntex, fat LTO)',
-    dulak: 'Bun runtime + dist/ by default (JIT); optional AOT single binary via `bun compile` (Bun 1.5.0+, host platform, assets embedded)',
+    dulak: '83.8MB AOT binary (macOS arm64, assets embedded); Bun runtime + dist/ by default (JIT)',
   },
 ];
 
