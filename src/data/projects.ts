@@ -118,6 +118,47 @@ export const projects: ProjectItem[] = [
     liveLabel: 'Live Demo',
   },
   {
+    slug: 'fondasi-blood',
+    name: 'fondasi-blood',
+    logo: '/logos/fondasi-blood.svg',
+    badge: 'Blood Monolith',
+    license: 'MIT',
+    tagline: 'Secure Blood web apps from day one — one binary, one SQLite file',
+    description:
+      'Blood + vendored SQLite amalgamation (FFI shim) + HtmlBuf templates. Authentication, CSRF in prod, rate-limited auth, and HttpOnly sessions come wired in — inside one 3.6MB binary.',
+    overview: [
+      'fondasi-blood is the third sibling in the fondasi family: the same secure-on-day-one scaffold, written in Blood. Auth, sessions, CSRF, rate limiting, and tests are the starting point, packed into one compiled binary and one SQLite file.',
+      'Its HTTP layer is http.Exchange + WorkerLane: static health and assets are answered inline by the reactor, DB routes run on a worker pool calling a C shim over the vendored SQLite amalgamation directly, and every write funnels through one group-commit writer actor. Measured under the fondasi.dev protocol it leads most endpoints against fondasi-rust on ntex — with byte-identical /healthz and /bench/notes responses. Blood itself is pre-alpha upstream; the starter says so loudly and keeps std.crypto behind a labelled swap point.',
+    ],
+    stack: ['Blood v0.0.22+', 'SQLite (FFI amalgamation 3.50.4)', 'HtmlBuf', 'Argon2id', 'HTMX-compatible partials'],
+    highlights: [
+      'One 3.6MB binary plus one SQLite file: deploy by swapping a file, back up by copying it.',
+      'FFI SQLite shim with thread-local connections and cached prepared statements — no pool checkout on reads, group-commit writer on writes.',
+      'Blood checker as the boundary: ownership + needs-declared services at compile time, escaped templates by construction.',
+    ],
+    architecture: [
+      { layer: 'HTTP Server', choice: 'http.Exchange + WorkerLane', notes: 'Static /health and assets inline on the reactor; DB routes (incl. DB-ping /healthz) on a worker pool.' },
+      { layer: 'Database', choice: 'SQLite via FFI shim (vendored amalgamation)', notes: 'Thread-local connections, lazily cached prepared statements; writes through one group-commit writer actor. Embedded checksum-tracked migrations.' },
+      { layer: 'Templates', choice: 'HtmlBuf builders → SafeHtml', notes: 'Server-rendered pages with auto-escaping; data-enhance partials swap without a JS framework.' },
+      { layer: 'Assets', choice: 'Embedded beUI-token CSS/JS constants', notes: 'No asset build step, no web/ folder to sync — CSS/JS ship inside the binary.' },
+    ],
+    securityDefaults: [
+      'Argon2id password hashing (PHC format, legacy-cost hashes stay verifiable); unknown-email logins verify against a dummy hash.',
+      'Double-submit-cookie CSRF enforced in production (skipped in dev, fondasi parity).',
+      'HttpOnly, SameSite=Lax sessions; only SHA-256 of the token stored, logout deletes the row, Secure in prod.',
+      'Fixed-window auth rate limiting (30/min, global per process) plus CSP, nosniff, frame denial, and referrer headers.',
+    ],
+    quickstartInstall: `curl -fsSL https://fondasi.dev/install.sh | sh -s -- --blood`,
+    quickstart: `fondasi new blood my-app
+# open my-app in your AI agent and say "run the dev server"
+# or run it yourself: cd my-app && ./scripts/dev.sh dev   # http://localhost:8081`,
+    quickstartNotes: [
+      'Installer covers Blood v0.0.22+ — needs curl + git, plus Clang 16+ (Linux) / Xcode CLT (macOS).',
+      'Verify anytime with fondasi doctor · update the CLI with fondasi self-update.',
+    ],
+    repoUrl: 'https://github.com/maulanashalihin/fondasi-blood',
+  },
+  {
     slug: 'dulak',
     name: 'dulak',
     logo: '/logos/dulak.svg',

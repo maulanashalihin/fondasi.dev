@@ -165,7 +165,7 @@ const guides = (await getCollection('guides')).sort(
       <div class="section-header">
         <div>
           <p class="section-kicker">Measured, Not Estimated</p>
-          <h2 class="section-title">Same box. One protocol. Six stacks.</h2>
+          <h2 class="section-title">Same box. One protocol. Seven stacks.</h2>
         </div>
         <a href="/benchmarks" class="section-link">Full benchmarks &rarr;</a>
       </div>
@@ -174,9 +174,9 @@ const guides = (await getCollection('guides')).sort(
         <BenchRace series={benchSeries} frames={benchFrames} />
         <p style="color: var(--text-muted); font-size: 0.92rem;">
           Two benches, same box (Apple M4), same <code>wrk</code> protocol — Dulak and the Laravel ports
-          measured Dec 13, 2026; fondasi-go and fondasi-rust re-measured Dec 25, 2026 (Go after its
+          measured Dec 13, 2026; fondasi-go, fondasi-rust, and fondasi-blood measured Dec 25, 2026 (Go after its
           performance integration, Rust on ntex — its previous Axum build
-          re-run the same day landed within 13% of the published values): the SQLite starters on top, the
+          re-run the same day landed within 13% of the published values — and Blood on its FFI rewrite): the SQLite starters on top, the
           Laravel ports on Postgres below. Dulak/fondasi home &amp; login rows are SSR renders where Laravel
           serves CSR shells — read page rows as page cost. Writes are count-verified on both benches. Full
           tables: <a href="/benchmarks">SQLite starters</a> ·
@@ -212,7 +212,7 @@ const guides = (await getCollection('guides')).sort(
             I build fast, low-maintenance web systems and open-source foundations in Rust, Go, and Bun. My focus is stripping away layers that add latency, cost, and attack surface—leaving architectures that a solo builder, a small team, or an AI coding agent can ship safely.
           </p>
           <p>
-            Every guide on fondasi.dev comes from measuring and operating real production systems behind <code>fondasi-rust</code>, <code>fondasi-go</code>, <code>dulak</code>, and <code>slugpost</code>.
+            Every guide on fondasi.dev comes from measuring and operating real production systems behind <code>fondasi-rust</code>, <code>fondasi-go</code>, <code>fondasi-blood</code>, <code>dulak</code>, and <code>slugpost</code>.
           </p>
           <div class="project-links" style="border-top: none; padding-top: 0.25rem;">
             <a href={siteConfig.author.github} target="_blank" rel="noopener noreferrer">

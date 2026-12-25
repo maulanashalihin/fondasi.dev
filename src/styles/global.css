@@ -603,6 +603,18 @@ h3 {
   gap: 1.25rem;
 }
 
+.grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+@media (max-width: 1100px) {
+  .grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 /* beUI Card: rounded-2xl, hairline border, no shadow. */
 .card {
   position: relative;
@@ -1508,7 +1520,8 @@ a.project-title:hover {
 }
 
 @media (max-width: 860px) {
-  .grid-3 {
+  .grid-3,
+  .grid-4 {
     grid-template-columns: 1fr;
   }
   .grid-2 {
