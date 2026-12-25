@@ -1,10 +1,12 @@
 /**
  * Shared BenchRace chart data, shown identically on the homepage and as
  * the TL;DR on both bench pages (all six stacks, so the two benches
- * compare directly). Values are the published Dec 13, 2026 same-box
- * numbers (k rps unless a frame says otherwise) — keep in sync with
- * the tables in benchmarks.ts / laravelBenchmarks.ts. Rust values are
- * the Dec 25, 2026 ntex re-measure; Go/Dulak/Laravel values are Dec 13.
+ * compare directly). Values are same-box numbers (k rps unless a frame
+ * says otherwise) — keep in sync with the tables in benchmarks.ts /
+ * laravelBenchmarks.ts. Provenance: Go/Dulak/Laravel values are the
+ * published Dec 13, 2026 run; Rust values are the Dec 25, 2026 ntex
+ * re-measure (previous Axum build calibration: healthz 92.7k vs 93k
+ * published, all endpoints within 13%).
  */
 export interface BenchSeries {
   key: string;
