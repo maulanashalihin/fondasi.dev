@@ -26,11 +26,12 @@ import { benchSeries, benchFrames } from '../data/benchRace';
       <h1>Which starter should you pick?</h1>
       <p>
         Same philosophy — one process, one SQLite file, secure on day one — three different tradeoffs.
-        All numbers below were measured same-day on one box, including a pure-HTTP+DB harness
-        with identical semantics on all three (Dulak's copy lived in the working tree only and was reverted after).
+        Go and Dulak numbers were measured Dec 13, 2026; the Rust column was re-measured Dec 25, 2026 after the
+        ntex rewrite — same box, same wrk protocol (see Methodology). The pure-HTTP+DB harness has identical
+        semantics on all three (Dulak's copy lived in the working tree only and was reverted after).
       </p>
       <p style="margin-top: 1rem; font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-dim);">
-        {measuredOn} · Go vs Rust numbers from Dec 2026 repo READMEs
+        {measuredOn}
       </p>
       <div class="cta-row" style="margin-top: 1.5rem;">
         <a href="#decision" class="btn btn-primary">Skip to the decision guide &rarr;</a>
@@ -54,7 +55,7 @@ import { benchSeries, benchFrames } from '../data/benchRace';
         <p style="color: var(--text-muted); font-size: 0.92rem;">
           Same tables as below, animated — the top group is this page's SQLite starters,
           the bottom group is the Laravel-on-Postgres bench for direct comparison.
-          Among SQLite starters, Rust leads SSR renders and Dulak leads writes.
+          Among SQLite starters, Rust on ntex now leads every frame — SSR renders and writes alike (~78k count-verified inserts/s).
           Full methodology and row-by-row caveats follow below, and the Laravel tables
           live on the <a href="/laravel-benchmark">Laravel Comparison</a> page.
         </p>
@@ -109,7 +110,7 @@ import { benchSeries, benchFrames } from '../data/benchRace';
           <p class="section-kicker">Throughput</p>
           <h2 class="section-title">Runtime benchmark</h2>
         </div>
-        <span class="section-link">All three measured same-day, same box</span>
+        <span class="section-link">Same box, same protocol — Go/Dulak Dec 13, Rust Dec 25 (ntex)</span>
       </div>
       <div class="prose" style="margin: 0; max-width: 920px;">
         <div class="table-wrap">
@@ -131,9 +132,10 @@ import { benchSeries, benchFrames } from '../data/benchRace';
         </div>
         <p style="color: var(--text-muted); font-size: 0.92rem;">
           Takeaway: the one workload with identical semantics — <code>/bench/notes</code> — separates the
-          stacks cleanly on writes (bun:sqlite ~22k/s, rusqlite writer ~18k/s, pure-Go SQLite ~8k/s, each with
-          its own shipped pragmas) while reads land at 80k+ for Go/Rust and ~41k for single-threaded Bun.
-          Full-page SSR favors Askama (Rust, ~93k) over templ (Go, ~41k) and React in-process SSR (Dulak, ~37–49k).
+          stacks cleanly on writes (rusqlite on ntex with group commit ~78k/s, bun:sqlite ~22k/s, pure-Go
+          SQLite ~8k/s, each with its own shipped pragmas) while reads land at ~100k for Rust (ntex), 81k for
+          Go and ~41k for single-threaded Bun. Full-page SSR favors Askama on ntex (Rust, ~101k home / ~159k
+          login) over templ (Go, ~41k) and React in-process SSR (Dulak, ~37–49k).
           Authed-page and static rows have different shapes per starter — read them as page cost, with the mapping
           table above as the legend. Dulak re-runs swung ±30% on some endpoints while macOS Spotlight/dasd worked
           in the background, so cross-starter gaps smaller than that are noise.
