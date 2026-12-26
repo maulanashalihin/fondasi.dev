@@ -8,7 +8,7 @@ readingTime: "10 menit baca"
 
 AI agent tidak membuka browser untuk menonton. Ia membuka halaman untuk membaca isinya, melakukan aksi, lalu memeriksa apakah aksi itu berhasil. Tiga tool yang diuji di sini menjawab kebutuhan itu dengan cara berbeda. blood-browser adalah browser headless dengan engine buatan sendiri yang berfokus pada ekstraksi. Bonker adalah driver yang menjalankan browser asli Chromium, WebKit, dan Firefox melalui API Playwright, dengan test runner dan CLI agent di atasnya. playwright-cli adalah CLI agent resmi dari tim Playwright.
 
-Pengujian dilakukan di satu Mac Apple Silicon dengan blood-browser 0.1.1, Bonker v0.3.0, dan playwright-cli global yang dipasangkan dengan `@playwright/test` lokal. Halaman ujinya example.org, playwright.dev, halaman tabel MDN, dan SauceDemo. Satu halaman lokal yang sengaja menulis console error dan request 404 dipakai untuk pengujian console dan network. Angka di artikel ini adalah hasil ukur langsung di mesin tersebut, kecuali yang secara eksplisit disebut klaim vendor.
+Pengujian dilakukan di satu Mac Apple Silicon dengan blood-browser 0.1.1, Bonker v0.3.0, dan playwright-cli global yang dipasangkan dengan `@playwright/test` lokal. Halaman ujinya example.org, playwright.dev, halaman tabel MDN, dan SauceDemo. Satu halaman lokal yang sengaja menulis console error dan request 404 dipakai untuk pengujian console dan network. Angka di artikel ini adalah hasil ukur langsung di mesin tersebut, kecuali yang secara eksplisit disebut klaim vendor. Pengujian lanjutan di hari yang sama memasang blood-browser yang sama di server `maulana.underconst.com` untuk tribunnews.com dari IP server, membuka sesi X lewat file cookies Netscape sampai posting terverifikasi di profil, dan menjalankan baterai mode lengkapnya.
 
 ## blood-browser: lapisan baca dan ekstraksi
 
@@ -29,6 +29,14 @@ Mode agent-nya persisten di dalam satu proses dan menerima slash command seperti
 Batasnya juga nyata dan sebagian diakui dokumentasinya sendiri. JavaScript berjalan di interpreter tanpa compiler machine-code, sehingga skrip yang berat lebih lambat daripada di Chrome. Video dan audio tidak diputar; elemen video hanya menampilkan poster. Conformance yang diterbitkan vendor melaporkan 69,9% file testharness.js dari Web Platform Tests lulus, meskipun subset Playwright page mencapai 99,73%. Angka subset itu jangan dibaca sebagai cakupan web umum. Blood masih pre-alpha dan TLS-nya belum diaudit eksternal.
 
 Dukungan CDP-nya luas di atas kertas, termasuk domain Accessibility, DOM, Network, Storage, Emulation, dan Fetch. Dokumentasinya sendiri membagi command menjadi Handler, Fixed reply, dan Refused. Fixed reply berarti server mengakui panggilan tanpa menerapkan efeknya. Beberapa command penting masuk kategori itu. Attach melalui `connectOverCDP` dan contoh klik dari dokumentasi Playwright mereka terbukti jalan saat diuji. Tracing melalui CDP sebaliknya hang lebih dari 60 detik pada pengujian live. Server CDP-nya juga wedge setelah sesi pertama ditutup, sehingga harus dimatikan paksa dan dinyalakan ulang. Dukungan CDP blood-browser adalah jalur kompatibilitas untuk langkah halaman sederhana, bukan pengganti test runner.
+
+Pengujian lanjutan pada hari yang sama menunjukkan blood-browser bukan cuma extractor. Baterai 21 pemeriksaan one-shot lolos semua secara fungsional: `links` mengembalikan 38 tautan dari playwright.dev, `metadata` 15 kunci termasuk title, `tables` JSON dan CSV di MDN (CSV 18 baris), dan `extract` spek `h1` mengembalikan heading yang sama seperti Markdown. Screenshot menghasilkan PNG 1280×720 dan 390×844 sesuai `--viewport`, PDF example.org 46.038 bytes. `render --outputs markdown,text,html,data` mengembalikan keempatnya dalam satu load, dan `--script` membaca 52 tautan lewat `querySelectorAll("a").length`. `--selector h1` memangkas output dari 6.264 menjadi 84 karakter. Flag `--user-agent`, `--header` (terbukti sampai ke server echo lokal), `--wait-function`, dan multi-URL JSON Lines juga bekerja.
+
+Mode programatiknya juga diuji langsung. `run` Script API login ke SauceDemo sampai halaman inventory, dengan pola secret yang sama seperti mode agent: password literal ditolak, `fill` hanya menerima secret dari env yang di-grant per origin (`--secret NAME=https://origin`), dan sesi yang sudah memakai secret menolak `evaluate` setelahnya. `agent --no-llm` menerima slash command (`/goto`, `/tree`) lewat stdin tanpa model. Server MCP stdio menjawab initialize dengan 24 tools. Server HTTP melayani `POST /v1/render` dan mengembalikan markdown example.org. `serve --cdp` membuka discovery DevTools dan Playwright `connectOverCDP` berhasil `goto` example.org dari luar engine. `serve --webdriver` menerbitkan sesi W3C. Semua itu satu binary 26 MB tanpa Chromium terpasang.
+
+Perbedaan paling tajam terlihat di tribunnews.com. Dari server `maulana.underconst.com`, `curl` berhenti di HTTP 202 dengan header `x-amzn-waf-action: challenge` (AWS WAF, body nol byte), sedangkan blood-browser yang dipasang di `~/.local/bin` server mengambil HTML 358.259 bytes, markdown 67.808 bytes, dan teks 10.082 bytes berisi headline hari itu. Di Mac pengujian, markdown tribunnews.com yang sama selesai 67.319 bytes. Run markdown pertama di server sempat keluar 0 bytes dengan exit 0; run berikutnya penuh. Exit code saja bukan bukti — isi output yang harus diperiksa.
+
+Sesi login adalah lompatan kedua. File cookies Netscape lewat `--cookie-file` membuka `x.com/home`, profil, dan halaman status sebagai akun yang sudah login: nav, handle, dan tombol posting tampil tanpa login wall. Posting lewat composer inline di home terbukti terkirim dua kali dan terverifikasi dari profil. Detailnya penting: composer modal di `/compose/post` tidak muncul di DOM hasil render engine ini, editor home adalah `<textarea>` berlabel “Apa yang sedang terjadi?!”, tombol Post tidak punya `data-testid` (teks persis “Posting”), dan klik lewat JavaScript biasa tidak men-submit di React X — yang bekerja adalah aksi native `{"click": "<selector>"}` setelah tombol ditandai. Ekstraksi pertama home hanya berisi shell 1.507 bytes; teks timeline lengkap baru keluar setelah halaman settle, jadi klaim baca harus dicek ke isi, bukan ukuran sesaat. Mode `run` tidak bisa menyuntikkan cookies sama sekali (`page.cookies` hanya list/clear dan `--cookie-file` ditolak di mode itu) — jalur cookies hanya ada di keluarga render one-shot.
 
 ## Bonker: browser asli dengan fast-fail dan jawaban pendek
 
@@ -86,15 +94,15 @@ Harga dari kelengkapan itu terlihat pada friksi operasional. Browser harus diund
 
 | Kemampuan | blood-browser | Bonker | Playwright |
 |---|---|---|---|
-| Ekstraksi satu perintah: markdown, tabel, JSON | Ada, teruji | Tidak ada padanan one-shot | Tidak ada, perlu `eval` |
-| Agent CLI persisten | Ada, REPL dan MCP | Ada, daemon dan MCP | Ada, daemon dan sesi |
+| Ekstraksi satu perintah: markdown, tabel, JSON | Ada, teruji (markdown, tabel, links, metadata, extract, render) | Tidak ada padanan one-shot | Tidak ada, perlu `eval` |
+| Agent CLI persisten | Ada, one-shot, `run`, agent, MCP, dan server HTTP/CDP/WebDriver | Ada, daemon dan MCP | Ada, daemon dan sesi |
 | Test suite Playwright tanpa perubahan | Tidak ada runner | Ada, 799 dari 850 method | Ada, lengkap |
 | UI mode dan locator picker | Tidak ada | Tidak ada | Ada |
 | Screencast API | Handler CDP tercatat, belum teruji live | Melempar error belum tersedia | Ada |
 | `connect()` ke server Playwright | Tidak, hanya `connectOverCDP` | Ditolak eksplisit, `connectOverCDP` ada | Ada |
 | Tracing dan video pada test gagal | CDP tracing hang saat diuji live | `trace.zip` dan `video.webm` teruji | `trace.zip` dan `video.webm` teruji |
 | Inspeksi console/network | Parsial melalui CDP | Inline error dan failed request | Command khusus mendalam |
-| Storage dan multi-tab | Snapshot parsial menurut docs | Save satu file dan tabs teruji | Granular dan teruji |
+| Storage dan multi-tab | Sesi login via `--cookie-file` teruji; snapshot parsial menurut docs | Save satu file dan tabs teruji | Granular dan teruji |
 | Engine browser asli | Tidak, satu engine sendiri | Chromium, WebKit, Firefox* | Chromium, WebKit, Firefox* |
 | Motion track/film deterministik | Tidak ada padanan langsung | Ada, belum diuji lokal | Video biasa 25 fps secara default |
 
@@ -104,7 +112,7 @@ Harga dari kelengkapan itu terlihat pada friksi operasional. Browser harus diund
 
 Urutan yang dipakai bukan tangga yang wajib dinaiki semua dari awal. Ia adalah urutan eskalasi biaya: pilih lapis termurah yang kapabilitasnya cukup untuk jenis tugasnya, dan naik hanya ketika output kosong, mencurigakan, atau memang melampaui kapabilitas lapis sebelumnya.
 
-Untuk bacaan statis, mulai dari `webfetch`. Untuk membaca dan mengekstrak halaman yang butuh JavaScript, langsung ke blood-browser. Untuk suite rutin dan loop agent yang hasilnya harus bisa disimpan sebagai test, Bonker adalah driver hariannya. Untuk UI mode, screencast, `connect()`, inspeksi mendalam, dan fidelitas engine, playwright-cli tetap jalurnya.
+Untuk bacaan statis, mulai dari `webfetch`. Untuk membaca dan mengekstrak halaman yang butuh JavaScript — termasuk halaman di balik WAF dan sesi yang sudah login lewat file cookies — langsung ke blood-browser; interaksi dan posting lewat jalur yang sama memakai aksi native-nya, bukan klik JavaScript biasa. Untuk suite rutin dan loop agent yang hasilnya harus bisa disimpan sebagai test, Bonker adalah driver hariannya. Untuk UI mode, screencast, `connect()`, inspeksi mendalam, dan fidelitas engine, playwright-cli tetap jalurnya.
 
 Pertanyaan yang menentukan bukan “tool mana yang terbaik”, melainkan tugas ini butuh **dibaca**, **diverifikasi**, atau **dibuktikan**. Tugas baca paling murah dikerjakan blood-browser. Tugas verifikasi berulang paling efisien dikerjakan Bonker, terutama ketika kegagalan adalah hal yang ingin ditemukan dengan cepat. Tugas pembuktian — visual, lintas engine, atau perilaku browser yang sebenarnya — adalah wilayah Playwright. Mengacak ketiganya sebagai satu alat serba bisa adalah kesalahan yang sama dari arah berlawanan: blood-browser bukan test runner, Bonker bukan extractor one-shot, dan playwright-cli bukan cara termurah untuk membaca halaman.
 
@@ -112,6 +120,6 @@ Batas pengujian artikel ini juga perlu dicatat. Semua ukuran berasal dari satu M
 
 ## Sumber dan batas klaim
 
-- Dokumentasi yang dirujuk: [Blood Browser docs](https://bloodbrowser.context.dev/docs) (khususnya *Known limitations*, *CDP support*, dan *Playwright*), [repo Bonker](https://github.com/andreaskruszakin/Bonker) termasuk folder `bench/` dan dokumen deklarasi method yang hilang, serta dokumentasi Playwright untuk UI mode dan tracing.
+- Dokumentasi yang dirujuk: [Blood Browser docs](https://bloodbrowser.context.dev/docs) (khususnya *Known limitations*, *CDP support*, *Playwright*, *Script API*, dan *MCP tools*), [repo Bonker](https://github.com/andreaskruszakin/Bonker) termasuk folder `bench/` dan dokumen deklarasi method yang hilang, serta dokumentasi Playwright untuk UI mode dan tracing.
 - Angka waktu, ukuran output, artefak test, dan hasil probe API dalam artikel ini adalah pengukuran langsung di mesin pengujian. Angka benchmark vendor hanya dipakai bila dinyatakan sebagai klaim vendor.
-- Versi yang diuji: blood-browser 0.1.1, Bonker v0.3.0 (release terbit terbaru saat pengujian; tarball v0.4.0 yang disebut README main masih 404), playwright-cli global, dan `@playwright/test` lokal.
+- Versi yang diuji: blood-browser 0.1.1 (Mac pengujian dan server `maulana.underconst.com`), Bonker v0.3.0 (release terbit terbaru saat pengujian; tarball v0.4.0 yang disebut README main masih 404), playwright-cli global, dan `@playwright/test` lokal.
