@@ -112,12 +112,6 @@ Harga dari kelengkapan itu terlihat pada friksi operasional. Browser harus diund
 
 *Firefox gagal diluncurkan Bonker dan playwright-cli di Mac pengujian, dan tidak ditemukan agent-browser sebagai aplikasi sistem terpisah. WebKit bekerja di Bonker dan playwright-cli setelah build selaras versi terpasang.
 
-## Satu catatan tentang Hemoglobin
-
-Hemoglobin adalah browser penuh lain yang ditulis dari nol dalam Blood, dengan engine HTML, CSS, JavaScript, dan Wasm sendiri. Di Mac pengujian, proyek ini bisa dibangun setelah tiga patch porting: mengganti `pipe2` khusus Linux, menonaktifkan sandbox seccomp khusus Linux, dan mengganti `/proc/self/exe` dengan path executable lintas platform. Mode CLI dan daemon-nya kemudian terbukti jalan, termasuk login SauceDemo.
-
-Ia tetap dikeluarkan dari rekomendasi. Sandbox halaman di macOS menjadi no-op pada port tersebut, window-nya bergantung pada XQuartz, dan README proyeknya sendiri menyatakan banyak situs belum bekerja dan keamanannya belum diaudit. Browser engine buatan sendiri bukan hal yang mustahil — blood-browser membuktikan itu pada skala subset yang diukur. Biaya yang sebenarnya adalah porting platform, keamanan proses, dan fidelitas terhadap web yang nyata. Hemoglobin ditemukan di ketiganya pada saat pengujian, lalu dihapus dari disk.
-
 ## Workflow yang kami pakai
 
 Workflow ini sekarang tertulis di instruksi agent global kami, agar sesi agent berikutnya tidak mulai dari nol dan tidak mengulang riset yang sama. Ia bukan tangga yang wajib dinaiki semua dari awal, melainkan urutan eskalasi biaya: pilih lapis termurah yang kapabilitasnya cukup untuk jenis tugasnya, lompat langsung berdasarkan sinyal tugas, dan naik hanya ketika output kosong, mencurigakan, atau memang melampaui kapabilitas lapis sebelumnya.
