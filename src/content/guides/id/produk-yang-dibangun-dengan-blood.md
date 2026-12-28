@@ -18,6 +18,7 @@ Daftar ini berisi produk yang kode intinya ditulis dengan Blood dan sudah saya c
 ## Aplikasi desktop
 
 - **[BloodDesk](https://github.com/Dafenxz0/blooddesk)** — Remote desktop ala AnyDesk/RustDesk: host Windows 1,54 MiB, APK Android 145 KB, browser viewer tertanam di binary, server rendezvous+relay satu binary. `Windows · Android · Linux CLI/server · MIT · v0.9.1 · versi Blood tidak dinyatakan`
+- **[Bloodscreen](https://github.com/tuancookiez-hub/bloodscreen)** — Screen recorder dan demo editor untuk Windows 11, penulisan ulang OpenScreen: zoom otomatis mengikuti pointer, caption Whisper lokal, export MP4/GIF, tanpa Electron/ffmpeg. `Windows 11 · MIT · Blood 0.0.25 · v0.2.1 · belum ditandatangani`
 - **[Hex](https://anoma.ly/hex/blood/)** — Dictation suara lokal, penulisan ulang dari Rust. Binary utama turun dari 124,1 MB ke 16,1 MB. `macOS 15+ Apple Silicon · Windows 10/11 x64 · Linux x64/ARM64 · early beta 4.0.0-beta.10 · lisensi beta tidak dinyatakan · source Blood tidak publik`
 - **[Zipper B](https://github.com/maulanashalihin/zipperb)** — Archive utility macOS, preview isi arsip sebelum ekstrak, plus CLI JSON buat script/agent. `macOS 11+ Apple Silicon · GPL-3.0 · Blood 0.0.25 · v0.1.0`
 
@@ -26,6 +27,7 @@ Daftar ini berisi produk yang kode intinya ditulis dengan Blood dan sudah saya c
 - **[BloodQL](https://bloodql.com)** — Database GUI untuk PostgreSQL, MySQL, SQL Server, SQLite, ClickHouse, dan Cloudflare D1. Dashboard dari SQL, banding schema, MCP buat agent dengan approval. `macOS Apple Silicon · Linux x86-64 · MIT · Blood 0.0.19`
 - **[Blood Browser](https://bloodbrowser.context.dev)** — Headless browser dari nol, tanpa Chromium. CLI, HTTP, CDP/Playwright, Puppeteer, Selenium, MCP dalam satu binary 26 MB. `Linux x64/ARM64 · macOS Apple Silicon · MIT · v0.1.12` — pengujian langsungnya ada di [Browser untuk AI Agent](/guides/id/browser-ai-agent-blood-browser-bonker-playwright).
 
+- **[Bloodman](https://github.com/javadroid/Bloodman)** — API client kompatibel Postman (clean-room): GUI desktop native plus CLI runner, HTTP/HTTPS, WebSocket, Socket.IO, raw TCP/TLS, SSE, gRPC, import/export Postman v2.1 dan cURL. `Windows · MIT · Blood 0.0.23 · v0.3.1`
 - **[blood-phone](https://github.com/lusor-ai/blood-phone)** — Kontrol ponsel Android dan iPhone dari terminal/MCP: satu binary 1,53 MiB, cold start 1,17 ms, nol dependensi eksternal. `Linux x86_64 · npm blood-phone · MIT · Blood 0.0.22 · 0.2.0`
 - **[bloodyhell](https://github.com/chunkzero/bloodyhell)** — Framework server Minecraft: pemain Java dan Bedrock satu world, kode game di-hot-reload sekitar satu detik tanpa disconnect. `Java 26.4.1 · Bedrock 1.26.70 · MIT · Blood 0.0.25 · early — Bedrock baru diuji dengan bot`
 

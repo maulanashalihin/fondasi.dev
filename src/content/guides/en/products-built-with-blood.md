@@ -18,6 +18,7 @@ This list contains products whose core code is written in Blood and that I have 
 ## Desktop apps
 
 - **[BloodDesk](https://github.com/Dafenxz0/blooddesk)** — Remote desktop in the AnyDesk/RustDesk mold: a 1.54 MiB Windows host, a 145 KB Android APK, a browser viewer embedded in the binary, and a single-binary rendezvous+relay server. `Windows · Android · Linux CLI/server · MIT · v0.9.1 · Blood version not stated`
+- **[Bloodscreen](https://github.com/tuancookiez-hub/bloodscreen)** — Screen recorder and demo editor for Windows 11, a rewrite of OpenScreen: automatic zoom following the pointer, local Whisper captions, MP4/GIF export, no Electron or ffmpeg. `Windows 11 · MIT · Blood 0.0.25 · v0.2.1 · unsigned`
 - **[Hex](https://anoma.ly/hex/blood/)** — Local voice dictation, rewritten from Rust. The main binary drops from 124.1 MB to 16.1 MB. `macOS 15+ Apple Silicon · Windows 10/11 x64 · Linux x64/ARM64 · early beta 4.0.0-beta.10 · beta license not stated · Blood source not public`
 - **[Zipper B](https://github.com/maulanashalihin/zipperb)** — macOS archive utility with a contents preview before extraction, plus a JSON CLI for scripts and agents. `macOS 11+ Apple Silicon · GPL-3.0 · Blood 0.0.25 · v0.1.0`
 
@@ -25,6 +26,7 @@ This list contains products whose core code is written in Blood and that I have 
 
 - **[BloodQL](https://bloodql.com)** — Database GUI for PostgreSQL, MySQL, SQL Server, SQLite, ClickHouse, and Cloudflare D1. SQL dashboards, schema comparison, agent MCP with approval. `macOS Apple Silicon · Linux x86-64 · MIT · Blood 0.0.19`
 - **[Blood Browser](https://bloodbrowser.context.dev)** — A headless browser written from scratch, no Chromium inside. CLI, HTTP, CDP/Playwright, Puppeteer, Selenium, and MCP in one 26 MB binary. `Linux x64/ARM64 · macOS Apple Silicon · MIT · v0.1.12` — hands-on testing is in [Browser untuk AI Agent](/guides/id/browser-ai-agent-blood-browser-bonker-playwright).
+- **[Bloodman](https://github.com/javadroid/Bloodman)** — Clean-room Postman-compatible API client: native desktop GUI plus CLI runner, HTTP/HTTPS, WebSocket, Socket.IO, raw TCP/TLS, SSE, gRPC, Postman v2.1 and cURL import/export. `Windows · MIT · Blood 0.0.23 · v0.3.1`
 - **[blood-phone](https://github.com/lusor-ai/blood-phone)** — Control Android and iPhone phones from the terminal or MCP: one 1.53 MiB binary, 1.17 ms cold start, zero external dependencies. `Linux x86_64 · npm blood-phone · MIT · Blood 0.0.22 · 0.2.0`
 - **[bloodyhell](https://github.com/chunkzero/bloodyhell)** — A Minecraft server framework: Java and Bedrock players in one world, game code hot-reloaded in about a second with nobody disconnected. `Java 26.4.1 · Bedrock 1.26.70 · MIT · Blood 0.0.25 · early — Bedrock so far tested with bots only`
 
