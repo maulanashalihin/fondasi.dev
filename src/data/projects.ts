@@ -159,6 +159,50 @@ export const projects: ProjectItem[] = [
     repoUrl: 'https://github.com/maulanashalihin/fondasi-blood',
   },
   {
+    slug: 'fondasi-blood-cf',
+    name: 'fondasi-blood-cf',
+    logo: '/logos/fondasi-blood-cf.svg',
+    badge: 'Blood on Cloudflare',
+    license: 'MIT',
+    tagline: 'Secure Blood web apps on Cloudflare — WASM in Workers, SQLite in Durable Objects',
+    description:
+      'The fondasi-blood app compiled to WebAssembly: a JS Worker hands each request to one Durable Object, which runs the full Blood dispatch (auth, todos, JSON API) against DO SQLite storage. Same flows as fondasi-blood, deployed at the edge.',
+    overview: [
+      'fondasi-blood-cf takes the fondasi-blood scaffold to the edge: the Blood app compiles to a freestanding wasm32 module, and a thin JavaScript host in a single Durable Object marshals each request in and out. SQL runs synchronously against the Durable Object\'s own SQLite storage — no database image copies, no per-query network hops — while writes stay single-writer by construction.',
+      'Auth, sessions, CSRF, rate limiting, and the test suite come along unchanged: argon2id verification runs at full cost on Workers, data survives redeploys in DO storage, and the wasm entry is exercised end-to-end by a local harness (register → session → create todo → restart) before anything ships. Google sign-in and hand-placed public files are the known v1 gaps on Cloudflare.',
+    ],
+    stack: ['Blood v0.0.25+', 'Cloudflare Workers + Durable Objects', 'DO SQLite Storage', 'Argon2id', 'HTMX + Alpine + Tailwind v4 (beUI)'],
+    highlights: [
+      'One wasm binary plus one Durable Object: deploy with wrangler, data persists across redeploys in DO storage.',
+      'Synchronous DO SQL per operation (no JSPI, no image copies) — per-request cost tracks rows touched, not database size.',
+      'Live demo running the production build: register an account and use the todos app at the link below.',
+    ],
+    architecture: [
+      { layer: 'Edge host', choice: 'Worker + single Durable Object', notes: 'JS host marshals env/request into one synchronous wasm call per request; /health answered without touching Blood.' },
+      { layer: 'Database', choice: 'DO SQLite via Shim.DoSql', notes: 'ctx.storage.sql per operation, implicit transactions per exec, checksum-tracked embedded migrations applied atomically per migration.' },
+      { layer: 'Templates', choice: 'html.Buffer builders → Html', notes: 'Server-rendered pages with auto-escaping; HTMX partials and no-JS forms keep working unchanged.' },
+      { layer: 'Assets', choice: 'Embedded beUI-token CSS/JS constants', notes: 'Fingerprinted embedded assets served by the app itself; no asset pipeline at the edge.' },
+    ],
+    securityDefaults: [
+      'Argon2id password hashing (PHC format); unknown-email logins verify against a dummy hash.',
+      'Double-submit-cookie CSRF enforced in production (APP_ENV=prod on the Worker).',
+      'HttpOnly, SameSite=Lax sessions; only SHA-256 of the token stored, Secure cookies in prod.',
+      'Fixed-window auth rate limiting (30/min per isolate) plus CSP, nosniff, frame denial, and referrer headers.',
+    ],
+    quickstartInstall: `curl -fsSL https://fondasi.dev/install.sh | sh -s -- --blood`,
+    quickstart: `fondasi new blood-cf my-app
+# open my-app in your AI agent and say "deploy it to Cloudflare"
+# or run it yourself: ./tools/fondasi-cf/cf/build.sh && bun tools/fondasi-cf/cf/local-test.mjs`,
+    quickstartNotes: [
+      'Installer covers Blood v0.0.25+ — needs curl + git, Clang 16+ / Xcode CLT, and wasm-ld.',
+      'Deploy with wrangler from tools/fondasi-cf/cf/; select the account via CLOUDFLARE_ACCOUNT_ID, never committed.',
+      'Verify anytime with fondasi doctor · update the CLI with fondasi self-update.',
+    ],
+    repoUrl: 'https://github.com/maulanashalihin/fondasi-blood-cf',
+    liveUrl: 'https://fondasi-blood.bisnis-maulanashalihin.workers.dev',
+    liveLabel: 'Live Demo',
+  },
+  {
     slug: 'dulak',
     name: 'dulak',
     logo: '/logos/dulak.svg',
