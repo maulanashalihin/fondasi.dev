@@ -21,25 +21,42 @@ Worker meneruskan request ke satu Durable Object bernama `app`. Host JavaScript 
 
 Satu object untuk semua traffic adalah keputusan desain, bukan keterbatasan yang tidak disengaja. Aplikasi ini single-writer sejak awal: semua write melewati satu jalur terurut. Satu Durable Object mempertahankan sifat itu di edge — request terserialisasi oleh input gate DO, dan tidak ada dua writer yang berebut lock.
 
-## Database: DO SQLite storage, bukan file image
+## Database: DO SQLite storage
 
 Database aplikasi adalah SQLite storage milik Durable Object itu sendiri (`ctx.storage.sql`), diakses sinkron per query melalui satu import host `cf_do_sql`. Tidak ada file database yang disalin masuk-keluar per request.
 
 Dua konsekuensi teknisnya yang penting:
 
 - Transaksi DO SQL bersifat implisit per `exec`. `BEGIN` ditolak oleh API ini; beberapa statement dalam satu `exec` tetap atomik. Migrasi schema memanfaatkan itu: up-SQL satu migrasi dan baris checksum-nya ditulis dalam satu exec multi-statement atomik, jadi crash di tengah migrasi tidak menyisakan schema setengah jadi.
-- Setiap query membayar pekerjaan sebanding baris yang disentuh. Di DO SQL, batas yang relevan adalah 100 parameter per query, statement 100 KB, dan presisi angka JavaScript 52-bit — kolom aplikasi ini hanya id dan timestamp epoch-ms, jauh di bawah batas itu.
+- Setiap query membayar pekerjaan sebanding baris yang disentuh. Di DO SQL, batas yang relevan adalah 100 parameter per query, statement 100 KB, dan presisi integer aman JavaScript (2^53) — kolom aplikasi ini hanya id dan timestamp epoch-ms, jauh di bawah batas itu.
 
 Backup tidak lagi berarti menyalin satu file dari server. SQLite-backed Durable Objects mendukung point-in-time recovery lewat bookmark (30 hari), dan database bisa diunduh sebagai file `.sqlite` utuh dengan `cf durable-objects export` tanpa membangunkan object-nya.
 
 ## Develop dan deploy
 
-Alurnya pendek: installer dulu, baru clone repo.
+Installer adalah prasyarat bersama — ia memasang toolchain Blood yang wajib dan CLI `fondasi`:
 
 ```sh
 curl -fsSL https://fondasi.dev/install.sh | sh -s -- --blood
+```
+
+Setelah itu kode didapat dengan salah satu dari dua cara. Scaffold lewat CLI:
+
+```sh
+fondasi new blood-cf my-app
+cd my-app
+```
+
+Atau clone repo:
+
+```sh
 git clone https://github.com/maulanashalihin/fondasi-blood-cf.git
 cd fondasi-blood-cf
+```
+
+Clang + `wasm-ld` dibutuhkan untuk link wasm (macOS: Xcode CLT + `brew install lld`; Linux: clang + lld), dan Bun untuk harness lokal. Build dan uji lokal:
+
+```sh
 ./tools/fondasi-cf/cf/build.sh && bun tools/fondasi-cf/cf/local-test.mjs
 ```
 
