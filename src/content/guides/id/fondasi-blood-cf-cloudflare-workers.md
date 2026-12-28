@@ -1,23 +1,33 @@
 ---
-title: "Produk Baru: fondasi-blood-cf, Aplikasi Blood di Cloudflare Workers dan Durable Objects"
-description: "Produk baru dari keluarga fondasi: aplikasi Blood fullstack — auth, todos, profile, JSON API — terkompilasi ke WebAssembly dan berjalan di Cloudflare Workers + Durable Objects. Demo live tersedia; mulai lewat fondasi new blood-cf."
+title: "fondasi-blood-cf: Aplikasi Fullstack Blood yang Bisa Di-deploy di Cloudflare"
+description: "fondasi-blood-cf adalah aplikasi fullstack Blood — auth, todos, profile, dan JSON API — yang bisa di-deploy di Cloudflare Workers dan Durable Objects. Demo live tersedia untuk dicoba langsung."
 category: "architecture"
 publishedAt: "2026-12-28"
 readingTime: "6 menit baca"
 relatedProject: "fondasi-blood-cf"
 ---
 
-fondasi-blood-cf adalah aplikasi Blood fullstack yang berjalan di Cloudflare. Auth, halaman todos, profile, API key, dan JSON API-nya sama seperti aplikasi Blood biasa. Perbedaannya ada di tempat ia dijalankan: tidak ada server yang menyala menunggu request.
+fondasi-blood-cf adalah aplikasi fullstack Blood yang bisa di-deploy di Cloudflare.
 
-Coba demo publiknya dulu di [fondasi-blood.bisnis-maulanashalihin.workers.dev](https://fondasi-blood.bisnis-maulanashalihin.workers.dev). Daftar dengan email dan password apa pun, buat satu todo, lalu muat ulang halamannya. Todo itu tetap ada. Tulisan ini menjelaskan cara kerjanya setelah kamu melihatnya bekerja — dimulai dari satu request yang baru saja kamu kirim.
+Fullstack di sini harfiah. Satu codebase Blood menangani semuanya: routing, handler, template halaman, validasi input, dan query SQL. Tidak ada layanan backend terpisah, dan tidak ada frontend yang disajikan server lain. Yang berbeda dari aplikasi Blood biasa hanya tempat menjalankannya — terkompilasi ke WebAssembly di Workers, dengan database di SQLite storage milik Durable Object. Tidak ada server yang menyala menunggu request.
 
-## Satu request, dari browser sampai database
+Coba demo publiknya dulu di [fondasi-blood.bisnis-maulanashalihin.workers.dev](https://fondasi-blood.bisnis-maulanashalihin.workers.dev). Daftar dengan email dan password apa pun, buat satu todo, lalu muat ulang halamannya. Todo itu tetap ada. Bagian berikut menjelaskan apa saja isi aplikasinya, lalu bagaimana bentuk deploy di Cloudflare membuatnya bekerja.
+
+## Aplikasi fullstack-nya
+
+Di dalam wasm yang sama berjalan register, login, dan logout. Password di-hash dengan argon2id; cookie session membawa token mentah, sedangkan database hanya menyimpan SHA-256-nya. CSRF enforced di production, auth dibatasi rate limiter, dan login dengan email yang tidak dikenal tetap menjalankan satu verify argon2id penuh terhadap dummy hash, supaya timing-nya tidak membocorkan akun mana yang ada.
+
+Todos-nya per user dan server-rendered, jadi tetap berfungsi tanpa JavaScript. HTMX dan Alpine hanya enhancement di atasnya. Daftar dibaca per halaman, dan scoping kepemilikan (`AND user_id = ?`) ada di SQL-nya, bukan di cek handler. Profile, ganti password, gambaran user untuk admin, dan pengelolaan named API key ikut dalam aplikasi yang sama — raw key hanya ditampilkan sekali.
+
+Untuk mesin, ada JSON API Bearer di `/api/v1/todos` dan `/api/v1/notes`, plus device flow RFC 8628 di `/device` dan `/api/v1/device/*`. CSS, JS, dan favicon ter-fingerprint dan tertanam di binary, jadi tidak ada aset statis yang perlu disajikan terpisah untuk halaman-halaman itu.
+
+## Di-deploy di Cloudflare
+
+Worker menerima request dan meneruskannya ke satu Durable Object bernama `app`. Host JavaScript di dalamnya meng-marshal env, method, path, header, dan body ke buffer wasm, lalu memanggil satu export sinkron `fondasi_handle`. Di dalam wasm itu dispatch berjalan penuh. SQL tidak dijalankan wasm sendiri — setiap query menyeberang lewat satu import host, `cf_do_sql`, dan berjalan sinkron di SQLite storage milik Durable Object itu. Hasilnya kembali ke host sebagai status, header, dan body, lalu ditulis menjadi Response. Satu pengecualian: `/health` dijawab host JavaScript langsung, tanpa wasm dan tanpa database.
 
 ```
 Browser -> Worker (JS host) -> Durable Object "app" -> fondasi_handle (wasm) -> DO SQLite (ctx.storage.sql)
 ```
-
-Worker meneruskan request ke satu Durable Object bernama `app`. Host JavaScript di dalamnya meng-marshal env, method, path, header, dan body ke buffer wasm, lalu memanggil satu export sinkron `fondasi_handle`. Di dalam wasm itu dispatch berjalan penuh: routing, handler, template, validasi, dan query SQL. SQL tidak dijalankan wasm sendiri — setiap query menyeberang lewat satu import host, `cf_do_sql`, dan berjalan sinkron di SQLite storage milik Durable Object itu. Hasilnya kembali ke host sebagai status, header, dan body, lalu ditulis menjadi Response. Satu pengecualian: `/health` dijawab host JavaScript langsung, tanpa wasm dan tanpa database.
 
 Tiga hal pada alur itu terlihat lebih kaku daripada di native. Ketiganya bukan pilihan gaya, melainkan batas platform yang ditemukan lewat probe.
 
@@ -30,14 +40,6 @@ Datanya juga tidak disimpan sebagai file image. Itu berarti seluruh database dis
 Satu Durable Object menerima semua request dan menjalankannya terserialisasi lewat input gate. Itu cocok dengan desain single-writer yang memang sudah dipakai aplikasi ini sejak awal. Konsekuensinya terbuka: throughput dibatasi satu DO di satu region, dan user yang jauh dari region DO membayar latency jarak pada setiap request.
 
 Dua angka dari build yang sama: wasm berukuran 1,2 MB mentah (435 KB gzip), dan argon2id berjalan di Workers pada parameter produksi penuh (m=65536, t=3, p=1). Login adalah route termahal dari sisi CPU, dan itu terverifikasi langsung di Workers. Data di DO storage juga tidak tersentuh redeploy kode — login lama dan daftar todo tetap sama setelah deploy.
-
-## Isinya aplikasi apa
-
-Di dalam wasm yang sama berjalan register, login, dan logout. Password di-hash dengan argon2id; cookie session membawa token mentah, sedangkan database hanya menyimpan SHA-256-nya. CSRF enforced di production, auth dibatasi rate limiter, dan login dengan email yang tidak dikenal tetap menjalankan satu verify argon2id penuh terhadap dummy hash, supaya timing-nya tidak membocorkan akun mana yang ada.
-
-Todos-nya per user dan server-rendered, jadi tetap berfungsi tanpa JavaScript. HTMX dan Alpine hanya enhancement di atasnya. Daftar dibaca per halaman, dan scoping kepemilikan (`AND user_id = ?`) ada di SQL-nya, bukan di cek handler. Profile, ganti password, gambaran user untuk admin, dan pengelolaan named API key ikut dalam aplikasi yang sama — raw key hanya ditampilkan sekali.
-
-Untuk mesin, ada JSON API Bearer di `/api/v1/todos` dan `/api/v1/notes`, plus device flow RFC 8628 di `/device` dan `/api/v1/device/*`. CSS, JS, dan favicon ter-fingerprint dan tertanam di binary, jadi tidak ada aset statis yang perlu disajikan terpisah untuk halaman-halaman itu.
 
 ## Jalankan versi kamu sendiri
 
