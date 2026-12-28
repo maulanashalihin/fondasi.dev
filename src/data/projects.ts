@@ -190,9 +190,10 @@ export const projects: ProjectItem[] = [
       'Fixed-window auth rate limiting (30/min per isolate) plus CSP, nosniff, frame denial, and referrer headers.',
     ],
     quickstartInstall: `curl -fsSL https://fondasi.dev/install.sh | sh -s -- --blood`,
-    quickstart: `fondasi new blood-cf my-app
-# open my-app in your AI agent and say "deploy it to Cloudflare"
-# or run it yourself: ./tools/fondasi-cf/cf/build.sh && bun tools/fondasi-cf/cf/local-test.mjs`,
+    quickstart: `git clone https://github.com/maulanashalihin/fondasi-blood-cf.git
+cd fondasi-blood-cf
+./tools/fondasi-cf/cf/build.sh && bun tools/fondasi-cf/cf/local-test.mjs
+# deploy: cd tools/fondasi-cf/cf && wrangler deploy`,
     quickstartNotes: [
       'Installer covers Blood v0.0.25+ — needs curl + git, Clang 16+ / Xcode CLT, and wasm-ld.',
       'Deploy with wrangler from tools/fondasi-cf/cf/; select the account via CLOUDFLARE_ACCOUNT_ID, never committed.',
