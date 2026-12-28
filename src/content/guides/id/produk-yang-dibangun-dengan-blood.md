@@ -3,7 +3,7 @@ title: "Awesome Blood: Produk yang Dibangun dengan Blood"
 description: "Kurasi produk yang kode intinya ditulis dengan Blood dan sudah dicoba langsung: aplikasi desktop, developer tools, creative tools, UI kits, starter web, dan tempat belajar. Tiap entri dilengkapi lisensi, platform, dan versi Blood yang dipin."
 category: "architecture"
 publishedAt: "2026-12-28"
-readingTime: "5 menit baca"
+readingTime: "6 menit baca"
 relatedProject: "fondasi-blood"
 ---
 
@@ -17,6 +17,7 @@ Daftar ini berisi produk yang kode intinya ditulis dengan Blood dan sudah saya c
 
 ## Aplikasi desktop
 
+- **[BloodDesk](https://github.com/Dafenxz0/blooddesk)** — Remote desktop ala AnyDesk/RustDesk: host Windows 1,54 MiB, APK Android 145 KB, browser viewer tertanam di binary, server rendezvous+relay satu binary. `Windows · Android · Linux CLI/server · MIT · v0.9.1 · versi Blood tidak dinyatakan`
 - **[Hex](https://anoma.ly/hex/blood/)** — Dictation suara lokal, penulisan ulang dari Rust. Binary utama turun dari 124,1 MB ke 16,1 MB. `macOS 15+ Apple Silicon · Windows 10/11 x64 · Linux x64/ARM64 · early beta 4.0.0-beta.10 · lisensi beta tidak dinyatakan · source Blood tidak publik`
 - **[Zipper B](https://github.com/maulanashalihin/zipperb)** — Archive utility macOS, preview isi arsip sebelum ekstrak, plus CLI JSON buat script/agent. `macOS 11+ Apple Silicon · GPL-3.0 · Blood 0.0.25 · v0.1.0`
 
@@ -25,11 +26,24 @@ Daftar ini berisi produk yang kode intinya ditulis dengan Blood dan sudah saya c
 - **[BloodQL](https://bloodql.com)** — Database GUI untuk PostgreSQL, MySQL, SQL Server, SQLite, ClickHouse, dan Cloudflare D1. Dashboard dari SQL, banding schema, MCP buat agent dengan approval. `macOS Apple Silicon · Linux x86-64 · MIT · Blood 0.0.19`
 - **[Blood Browser](https://bloodbrowser.context.dev)** — Headless browser dari nol, tanpa Chromium. CLI, HTTP, CDP/Playwright, Puppeteer, Selenium, MCP dalam satu binary 26 MB. `Linux x64/ARM64 · macOS Apple Silicon · MIT · v0.1.12` — pengujian langsungnya ada di [Browser untuk AI Agent](/guides/id/browser-ai-agent-blood-browser-bonker-playwright).
 
+- **[blood-phone](https://github.com/lusor-ai/blood-phone)** — Kontrol ponsel Android dan iPhone dari terminal/MCP: satu binary 1,53 MiB, cold start 1,17 ms, nol dependensi eksternal. `Linux x86_64 · npm blood-phone · MIT · Blood 0.0.22 · 0.2.0`
+- **[bloodyhell](https://github.com/chunkzero/bloodyhell)** — Framework server Minecraft: pemain Java dan Bedrock satu world, kode game di-hot-reload sekitar satu detik tanpa disconnect. `Java 26.4.1 · Bedrock 1.26.70 · MIT · Blood 0.0.25 · early — Bedrock baru diuji dengan bot`
+
+## Database
+
+- **[BloodDB](https://github.com/0xkernveil/BloodDB)** — Embedded versioned database satu file: branch buat agent, diff dan 3-way merge, vector search + knowledge graph, snapshot 4,5 KiB per database 1 GiB. `CLI · C · Python · WASM · Node · MCP · MIT · Blood 0.0.25 · v0.8.0 experimental`
+- **[bloodgres](https://github.com/bloodgres/bloodgres)** — Embeddable PostgreSQL-dialect database clean-room: wire protocol PG v3, pgvector bawaan, branching sub-ms, WASM <1 MiB gz nol import; embed in-process atau jalan sebagai server. `MIT · rilis v0.5.0 · benchmark resmi diukur dengan Blood 0.0.23`
+- **[bloodkey](https://github.com/mcroydon/bloodkey)** — Server kompatibel Redis/Valkey 8.x clean-room: 228 dari 243 command (100% single-node 8.1), RESP2/RESP3, persistensi RDB+AOF, CLI/TUI/bench bawaan. `build dari source · MIT · Blood 0.0.25`
+
 ## Creative tools
 
 - **[Bediz](https://github.com/code-a-man/bediz)** — 2D graphics engine, Canvas API di Node.js, render PNG di CPU. `npm install @code-a-man/bediz · Node 18+ · MPL-2.0 · Blood 0.0.22 · 0.0.2`
 - **[Arteria](https://github.com/regueiroangel/arteria)** — Motion graphics buat agent: JSON scene masuk, MP4 keluar. `check`/`sheet`/`render`, satu binary 3,8 MB + ffmpeg. `Linux · macOS · Windows · MIT · Blood 0.0.19 · v0.2.0`
 - **[Bloodshot](https://github.com/anomalyco/bloodshot)** — Film studio code-first: 3D, path tracing, simulasi, compositing, editing, sound. Satu film satu binary deterministik. `macOS ARM64 · Linux x86-64 · MIT · Blood 0.0.23 · early 0.1.x`
+
+## Libraries dan engines
+
+- **[BloodJS](https://github.com/aperturerobotics/BloodJS)** — JavaScript engine confined buat menjalankan JS tak tepercaya: tanpa akses ambient ke file/network/timer, `caps: []` ditegakkan compiler, batas langkah/memori/waktu bisa dipasang, session, snapshot, dan ES modules. `pure Blood, tanpa kode C · lisensi tidak dinyatakan · versi Blood tidak dinyatakan · package js 0.1.0`
 
 ## Mobile
 
