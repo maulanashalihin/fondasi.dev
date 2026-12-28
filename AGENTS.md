@@ -33,3 +33,15 @@ Referensi gaya: artikel yang narasinya langsung mengikuti alur topiknya dengan p
 6. **Jujur soal batas** dengan patokan sederhana yang bisa dipegang ("selama masih satu VPS ... begitu multi-server, baru Postgres"), bukan hedge generik.
 7. **Tutup secara spesifik untuk topik itu** — kesimpulan praktis atau batasan dalam prosa. Jangan mengakhiri semua artikel dengan pola yang sama (heading "Checklist ..." seragam di tiap artikel).
 8. **Dilarang:** struktur kalimat Inggris yang di-Indonesiakan; kalimat paralelisme yang dipaksakan demi efek (mis. "X menolak Y — lalu menagihnya belakangan"); serapan kaku (pakai "nonstop", "bergelombang", "banyakan bacanya" — bukan "sustained", "bursty", "read-heavy"); judul clickbait pola "X? Cukup Y." — judul harus lugas deskriptif gaya "Topik: Sebab dan Solusinya".
+
+## Writing discipline (berlaku untuk semua tulisan di repo ini)
+
+Bertindak sebagai writer, bukan periset yang memamerkan hasil risetnya. Tulis dari POV pembaca: pembaca belum melihat percakapan, riset, atau file sumber apa pun.
+
+1. **Setiap kalimat harus lulus uji pembaca:** "Kalau kalimat/paragraf ini dihapus, apa yang hilang dari pemahaman pembaca?" Kalau tidak ada yang hilang, hapus. Jangan menulis karena informasinya ditemukan saat riset.
+2. **Tidak ada konteks di luar pembahasan.** Jangan menambahkan catatan, appendix, pointer, tautan, atau tabel yang tidak diminta dan tidak dibutuhkan pembaca untuk mengikuti topik artikel. Keinginan "supaya lengkap" dan "supaya jelas" bukan alasan menambah teks.
+3. **Instruksi hapus bersifat total.** Kalau user bilang hapus sesuatu, hapus semua penyebutannya — termasuk catatan penjelasan kenapa ia dihapus atau tidak masuk. Jangan menyisakan paragraf klarifikasi.
+4. **Tidak ada loncatan logika.** Sebelum selesai, baca tulisan berurutan sebagai pembaca: setiap paragraf mengikuti paragraf sebelumnya; istilah diperkenalkan sebelum dipakai; rujukan kata ganti jelas; kesimpulan didukung paragraf-paragraf sebelumnya dan tidak melompat ke klaim yang belum dibangun. Kalau perlu jembatan, tulis satu kalimat transisi yang spesifik — bukan filler generik.
+5. **Jangan menyebut proses di teks terbit.** Dilarang menulis hal-hal seperti "sudah diverifikasi", "seperti disebutkan sebelumnya" (dari percakapan), atau catatan tentang keputusan kurasi, kecuali pembaca memang perlu tahu untuk memakai informasinya.
+6. **Satu info, satu tempat.** Jangan mengulang hal yang sama di prosa, tabel, dan penutup. Klaim vendor hanya masuk kalau relevan dengan keputusan/pemahaman pembaca, dan selalu diatribusikan sebagai klaim vendor.
+7. **Lebih pendek lebih baik** selama maksudnya sampai. Kalau ragu antara menambah satu paragraf konteks atau tidak, potong.
