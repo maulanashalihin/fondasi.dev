@@ -118,7 +118,26 @@ Sebagai angka pembanding kasar di mesin yang sama, app counter berbahasa Kotlin 
 
 ## Ke iPhone
 
-File yang sama di-compile ke iPhone. Menurut README Bone Native, app yang dibuat dengannya sudah jalan di simulator iPhone dan iPad, dan satu app lengkap sudah dikirim ke HP fisik lewat TestFlight. Di mesin penulis, `bone doctor` menjawab iPhone "not possible here yet" karena Xcode belum pernah dibuka; syarat HP fisik adalah signing certificate sendiri atau script TestFlight mereka dengan kunci App Store Connect.
+File yang sama di-compile ke iPhone. Menurut README Bone Native, app yang dibuat dengannya sudah jalan di simulator iPhone dan iPad, dan satu app lengkap sudah dikirim ke HP fisik lewat TestFlight. Ukuran app iPhone hasil ukur penulis framework-nya adalah 0,41 MB — 0,20 MB bila ter-zip — untuk layar yang sama dengan perbandingan ukuran mereka, diukur dari release build untuk HP fisik.
+
+Syaratnya tertulis eksplisit di README: Mac dengan Xcode (mereka memakai Xcode 27), dan app yang dihasilkan meminta iOS 17.4 atau lebih baru. Dua jalur build-nya:
+
+```sh
+bone build ios                        # simulator; tambah --phone untuk HP fisik
+tools/iphone.sh sim examples/rain     # menghasilkan build/sim/Rain.app
+```
+
+Simulatornya di-boot dan di-install dengan `simctl` seperti biasa:
+
+```sh
+xcrun simctl boot "iPhone 17"
+xcrun simctl install booted build/sim/Rain.app
+xcrun simctl launch booted app.tuandev.bonerain
+```
+
+Untuk HP fisik ada jalur `phone` di script yang sama, yang meminta signing certificate sendiri — atau script TestFlight mereka, yang menandatangani dan mengirim app dengan kunci App Store Connect milik pemilik app. Satu batas yang README mereka sebut sendiri: live reload di HP iPhone fisik belum pernah dicoba; yang teruji adalah simulator.
+
+Di mesin penulis bagian ini belum terukur langsung: `bone doctor` menjawab iPhone "not possible here yet" karena Xcode belum terinstall di mesin ini — yang ada baru Command Line Tools. Jadi angka iPhone di atas seluruhnya angka penulis framework, bukan pengukuran sesi ini.
 
 ## Batasnya
 
