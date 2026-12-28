@@ -1,6 +1,6 @@
 ---
 title: "Bone Native: Tool Baru Membuat App iPhone dan Android Langsung dari Blood"
-description: "Bone Native adalah framework mobile app development baru: satu file Blood menjadi app iPhone dan Android dengan view asli platform, tanpa Kotlin, Java, Swift, atau JavaScript yang ditulis tangan. Cara kerjanya, contoh kodenya, dan hasil ukur build langsung dari Mac dan HP fisik."
+description: "Bone Native adalah framework mobile app development baru: satu file Blood menjadi app iPhone dan Android dengan view asli platform, tanpa Kotlin, Java, Swift, atau JavaScript yang ditulis tangan. Cara kerjanya, contoh kodenya, build Android yang diukur langsung, dan status iPhone menurut README pengembangnya."
 category: "architecture"
 publishedAt: "2026-12-28"
 readingTime: "8 menit baca"
@@ -26,7 +26,7 @@ Di iPhone polanya sama dari arah berlawanan: kode Blood mengirim pesan Objective
 
 ## Contoh sekecil counter
 
-Seluruh app counter bawaan repo (`examples/hello/app.blood`) hanya ini:
+Seluruh app counter bawaan repo (`examples/hello/app.blood`) hanya ini, ditambah stub `Sound` kosong di akhir file yang framework minta dari setiap app:
 
 ```blood
 namespace app
@@ -67,7 +67,7 @@ pub fn draw(s: State, mut v: bone.View<Msg>) {
 }
 ```
 
-`State` adalah satu-satunya hal yang dipegang app; teks angka di layar diturunkan dari `s.count` di `draw`, jadi tampilan tidak bisa tidak sinkron dengan nilainya. `Style` adalah nilai bernama — `page`, `big`, `red` — dengan ukuran dalam poin yang diubah framework ke pixel sesuai kepadatan layar, dan mode gelap cukup dibaca dari `v.env.dark`. Getar saat tombol ditekan bukan perilaku otomatis tombol: baris `cmds.haptic(.Light)` di handler `.Add` yang menulisnya secara eksplisit, dan tombol tanpa panggilan seperti itu tidak getar sama sekali. Stub `Sound` kosong di akhir file adalah bagian yang framework minta dari setiap app, bahkan app yang tidak berbunyi.
+`State` adalah satu-satunya hal yang dipegang app; teks angka di layar diturunkan dari `s.count` di `draw`, jadi tampilan tidak bisa tidak sinkron dengan nilainya. `Style` adalah nilai bernama — `page`, `big`, `red` — dengan ukuran dalam poin yang diubah framework ke pixel sesuai kepadatan layar, dan mode gelap cukup dibaca dari `v.env.dark`. Getar saat tombol ditekan bukan perilaku otomatis tombol: baris `cmds.haptic(.Light)` di handler `.Add` yang menulisnya secara eksplisit, dan tombol tanpa panggilan seperti itu tidak getar sama sekali.
 
 Test-nya ditulis dalam Blood juga, di file terpisah, dan berjalan tanpa HP:
 
@@ -86,13 +86,15 @@ Komponen dasarnya lengkap untuk app teks dan form: text dengan gaya campuran, gr
 
 Untuk data dan jaringan, `fetch` bersifat deklaratif seperti timer: request berjalan selama view yang memintanya digambar, dan berhenti begitu view itu hilang. Request bisa dibatalkan, diberi batas waktu, dan melaporkan alasannya — offline, timeout, tidak ada host, ditolak, terlalu besar. WebSocket tersedia dengan pola yang sama. Gambar dari internet di-decode pada ukuran tampilnya dan disimpan di memori dan disk. Data tersimpan lokal, clipboard, share sheet, alerts, dan links yang membuka app adalah bagian dari API yang sama.
 
-Di sisi platform ada date picker dengan wheel dan kalender, pilihan foto dan file, kamera, video, web page, peta — di Android memakai tile OpenStreetMap kecuali app menyebutkan sumber lain — lokasi, face/fingerprint/PIN, serta secret store bawaan HP. Notifikasi yang dijadwalkan dan alarm juga ada, dengan catatan batas di bawah. Tetangga terdekatnya di repo adalah contoh `rain`, app tidur yang menghitung setiap tetes hujan dan setiap suara sebagai kode Blood yang berjalan di HP, bukan file audio.
+Di sisi platform ada date picker dengan wheel dan kalender, pilihan foto dan file, kamera, video, web page, peta — di Android memakai tile OpenStreetMap kecuali app menyebutkan sumber lain — lokasi, face/fingerprint/PIN, serta secret store bawaan HP. Notifikasi yang dijadwalkan dan alarm juga ada, dengan catatan batas di bawah. Contoh paling lengkap unjuk kebolehan platformnya di repo adalah `rain`, app tidur yang menghitung setiap tetes hujan dan setiap suara sebagai kode Blood yang berjalan di HP, bukan file audio.
 
-Dua fitur pengembangan yang menonjol: live reload lewat `tools/live.py` yang mengirim kode baru ke simulator, emulator, atau HP Android yang sedang berjalan dalam 2 sampai 3 detik dengan state tetap utuh, dan update tanpa store yang sudah signed — app mengunduh modul WebAssembly, menjalankannya dengan interpreter wasm3 di dalam proses, dan kembali ke versi terakhir yang dikenal baik bila update rusak. Aturan store untuk update seperti ini belum pernah diuji melewati review mana pun, jadi bagian itu dinyatakan apa adanya di README mereka.
+Dua hal di sisi pengembangan yang menonjol. Pertama, live reload lewat `tools/live.py` mengirim kode baru ke simulator, emulator, atau HP Android yang sedang berjalan dalam 2 sampai 3 detik dengan state tetap utuh — script ini yang teruji; perintah `bone dev` yang membungkusnya diakui penulisnya belum pernah dicoba. Kedua, update tanpa store yang sudah signed: app mengunduh modul WebAssembly, menjalankannya dengan interpreter wasm3 di dalam proses, dan kembali ke versi terakhir yang dikenal baik bila update rusak. Aturan store untuk update seperti ini belum pernah diuji melewati review mana pun, jadi bagian itu dinyatakan apa adanya di README mereka.
 
 ## Memulai
 
-Syaratnya: Blood 0.0.25, clang, Python 3.9 atau lebih baru, `zip`, dan untuk Android SDK beserta NDK dengan `ANDROID_HOME` dan `ANDROID_NDK_HOME` ter-set — Java hanya dipakai untuk `keytool` saat signing. Untuk iPhone perlu Mac dengan Xcode dan iOS 17.4 atau lebih baru.
+Syarat untuk kedua platform: Blood 0.0.25, clang, dan Python 3.9 atau lebih baru — di Windows ditambah Git. Untuk Android perlu SDK beserta build tools, platform tools, dan satu platform dengan `ANDROID_HOME` ter-set, NDK dengan `ANDROID_NDK_HOME` ter-set (mereka memakai 28.2; di Linux clang NDK juga butuh file linker sistem dari `gcc`), runtime Java yang hanya dipakai `keytool` untuk signing, dan `zip`. Build Android resmi mereka dilakukan di Linux. Untuk iPhone perlu Mac dengan Xcode — mereka memakai Xcode 27 — dan app yang dihasilkan meminta iOS 17.4 atau lebih baru.
+
+Cara cepatnya lewat perintah `bone`, setelah folder `bin` dimasukkan ke `PATH`:
 
 ```sh
 git clone https://github.com/tuancookiez-hub/bone-native.git
@@ -103,41 +105,36 @@ bone new my-app      # membuat app kecil yang langsung tampil di simulator/emula
 bone dev             # setiap save tampil di perangkat yang berjalan (script live.py)
 bone test            # test tanpa HP
 bone build android   # menghasilkan .apk
-bone build ios       # di Mac dengan Xcode; --phone untuk HP fisik
+bone build ios       # simulator; tambah --phone untuk HP fisik
 ```
 
-Script di balik perintah itu adalah `tools/android.sh` dan `tools/iphone.sh`. Android build memasang sendiri keystore signing sekali pakai bila `BONE_KEY` tidak di-set, dan mengakhiri build dengan error bila library hasil build tidak muat di halaman memori 16 KB yang dipakai HP baru — pemeriksaan itu yang membuat APK di bawah lolos dengan catatan "1 library is right".
-
-## Hasil ukur langsung
-
-Angka berikut diukur langsung di satu Mac dan satu HP fisik lewat wireless adb, untuk contoh counter yang sama. Isi APK-nya hanya empat entri berarti: `libapp.so` 371.928 byte, `classes.dex` 2.020 byte hasil tulisan program Blood, manifest binary 3.288 byte, dan signature — total APK signed 397.824 byte, di bawah setengah megabyte.
-
-Waktu build-nya: build dingin pertama selesai sampai `libapp.so` dalam 19,4 detik (packaging sempat gagal di situ karena script upstream memakai brace expansion bash yang tidak bisa di-parse bash 3.2 bawaan macOS; patch lokal dua baris memperbaikinya), build penuh sampai APK signed 7,9 detik, dan build penuh setelah satu perubahan teks adalah 7,1 detik. Script selalu menjalankan seluruh pipeline tanpa skip up-to-date, jadi 7 detik adalah lantai praktisnya. Di HP fisik, cold start satu run lewat `am start -W` tercatat `TotalTime` 463 ms, tampil sebagai `android.widget.TextView` dan `android.widget.Button` sungguhan, satu tap terkontrol menaikkan angka persis satu kali, dan state counter tetap ada setelah app di-install ulang. Bone Native sendiri menulis bahwa Android baru pernah jalan di emulator — pengukuran terakhir di atas adalah pengecualian yang baru terjadi di sesi ini, bukan klaim produksi.
-
-Sebagai angka pembanding kasar di mesin yang sama, app counter berbahasa Kotlin dengan View framework — bukan Compose, yang artifact-nya tidak tersedia di cache Gradle mesin ini — membutuhkan 14 detik untuk cold `assembleRelease`, menghasilkan APK release 17 KB setelah R8 tetapi APK debug 2,3 MB selama pengembangan, dan build ulang tanpa perubahan selesai dalam 0,58 detik karena daemon Gradle melewati task yang up-to-date. Perbandingan itu bukan intinya: intinya adalah Bone build selalu berada di orde detik, bukan menit, tanpa Gradle sama sekali.
-
-## Ke iPhone
-
-File yang sama di-compile ke iPhone. Menurut README Bone Native, app yang dibuat dengannya sudah jalan di simulator iPhone dan iPad, dan satu app lengkap sudah dikirim ke HP fisik lewat TestFlight. Ukuran app iPhone hasil ukur penulis framework-nya adalah 0,41 MB — 0,20 MB bila ter-zip — untuk layar yang sama dengan perbandingan ukuran mereka, diukur dari release build untuk HP fisik.
-
-Syaratnya tertulis eksplisit di README: Mac dengan Xcode (mereka memakai Xcode 27), dan app yang dihasilkan meminta iOS 17.4 atau lebih baru. Dua jalur build-nya:
+Perintah itu memanggil script di `tools/`. Alternatifnya repo juga menyediakan zip dari release terakhir yang berisi framework, examples, dan tools, untuk yang tidak mau menjalankan build dari clone. Script Android-nya (`tools/android.sh`) memasang sendiri keystore signing sekali pakai bila `BONE_KEY` tidak di-set, dan mengakhiri build dengan error bila library hasil build tidak muat di halaman memori 16 KB yang dipakai HP baru. Script iPhone-nya (`tools/iphone.sh`) membangun untuk simulator atau HP fisik:
 
 ```sh
-bone build ios                        # simulator; tambah --phone untuk HP fisik
-tools/iphone.sh sim examples/rain     # menghasilkan build/sim/Rain.app
-```
-
-Simulatornya di-boot dan di-install dengan `simctl` seperti biasa:
-
-```sh
-xcrun simctl boot "iPhone 17"
+tools/iphone.sh sim examples/rain        # menghasilkan build/sim/Rain.app
+xcrun simctl boot "iPhone 17"            # simulator apa pun yang tersedia
+open -a Simulator
 xcrun simctl install booted build/sim/Rain.app
 xcrun simctl launch booted app.tuandev.bonerain
 ```
 
-Untuk HP fisik ada jalur `phone` di script yang sama, yang meminta signing certificate sendiri — atau script TestFlight mereka, yang menandatangani dan mengirim app dengan kunci App Store Connect milik pemilik app. Satu batas yang README mereka sebut sendiri: live reload di HP iPhone fisik belum pernah dicoba; yang teruji adalah simulator.
+Untuk HP fisik, `tools/iphone.sh phone` meminta signing dengan sertifikat Apple sendiri, atau `tools/testflight.sh` menandatangani dan mengirim app ke TestFlight dengan kunci App Store Connect pemilik app. Nama dan id app dibaca dari `Info.plist`-nya untuk kedua platform, dan perintah `python tools/new.py ../my-app --name "My App" --id com.me.myapp` membuat app baru dari script yang sama di balik `bone new`. Sebagai catatan kualitas: perintah `doctor`, `new`, `test`, dan kedua build dijalankan mesin CI mereka di GitHub setelah setiap perubahan, dan tiga yang pertama juga di Windows.
 
-Di mesin penulis bagian ini belum terukur langsung: `bone doctor` menjawab iPhone "not possible here yet" karena Xcode belum terinstall di mesin ini — yang ada baru Command Line Tools. Jadi angka iPhone di atas seluruhnya angka penulis framework, bukan pengukuran sesi ini.
+## Hasil ukur Android langsung
+
+Angka berikut diukur langsung di satu Mac dan satu HP fisik lewat wireless adb, untuk contoh counter yang sama. Isi APK-nya hanya empat entri berarti: `libapp.so` 371.928 byte, `classes.dex` 2.020 byte hasil tulisan program Blood, manifest binary 3.288 byte, dan signature — total APK signed 397.824 byte, di bawah setengah megabyte.
+
+Waktu build-nya: build dingin pertama selesai sampai `libapp.so` dalam 19,4 detik. Packaging sempat gagal di situ karena script upstream memakai brace expansion bash yang tidak bisa di-parse bash 3.2 bawaan macOS; patch lokal dua baris memperbaikinya, dan setelah itu build penuh sampai APK signed adalah 7,9 detik, build penuh setelah satu perubahan teks adalah 7,1 detik. Script selalu menjalankan seluruh pipeline tanpa skip up-to-date, jadi 7 detik adalah lantai praktisnya di mesin ini.
+
+Di HP fisik, cold start satu run lewat `am start -W` tercatat `TotalTime` 463 ms. App tampil sebagai `android.widget.TextView` dan `android.widget.Button` sungguhan, satu tap terkontrol menaikkan angka persis satu kali, dan state counter tetap ada setelah app di-install ulang. README Bone Native sendiri menulis bahwa Android baru pernah jalan di emulator, di x86 emulator dengan image `google_apis` yang menerjemahkan kode arm64 — jadi berjalannya app ini di HP asli adalah hasil pengukuran sesi ini, bukan klaim produksi.
+
+Sebagai angka pembanding kasar di mesin yang sama, app counter berbahasa Kotlin dengan View framework — bukan Compose, yang artifact-nya tidak tersedia di cache Gradle mesin ini — membutuhkan 14 detik untuk cold `assembleRelease`, menghasilkan APK release 17 KB setelah R8 tetapi APK debug 2,3 MB selama pengembangan, dan build ulang tanpa perubahan selesai dalam 0,58 detik karena daemon Gradle melewati task yang up-to-date. Perbandingan itu bukan intinya: intinya adalah build Bone selalu berada di orde detik, bukan menit, tanpa Gradle sama sekali.
+
+## iPhone, menurut README-nya
+
+Bagian ini belum terukur di mesin penulis, jadi yang ditulis adalah status dari README pengembangnya. App yang dibuat dengan Bone Native sudah jalan di simulator iPhone dan iPad, dan satu app lengkap sudah dikirim ke HP fisik lewat TestFlight. Ukuran app iPhone release untuk HP fisik pada build yang tabelnya tampilkan adalah 0,41 MB, dan versi setelahnya — menurut catatan pengukuran mereka sendiri — adalah 0,44 MB, atau 0,22 MB bila ter-zip. Contoh yang memakai semua fitur sekaligus (`examples/parts`) berukuran 0,68 MB di iPhone. Live reload di simulator dan emulator berjalan 2 sampai 3 detik dengan state utuh; di HP iPhone fisik hal itu belum pernah dicoba dan mekanismenya meng-install ulang app.
+
+Di mesin penulis, `bone doctor` menjawab iPhone "not possible here yet" karena Xcode belum terinstall — yang ada baru Command Line Tools. Jadi seluruh angka iPhone di atas adalah angka penulis framework, bukan pengukuran sesi ini.
 
 ## Batasnya
 
@@ -147,4 +144,4 @@ Batas praktisnya begini. Selama app yang dibuat berada di dalam fitur yang dised
 
 ---
 
-Sumber: pengukuran dilakukan langsung pada 28 Desember 2026 di satu Mac (Blood 0.0.25, Apple clang 21, Python 3.9.6, Android SDK 37, NDK 28.2) dan satu HP fisik lewat wireless adb. Repo: [bone-native](https://github.com/tuancookiez-hub/bone-native). Bone Native lahir dari views, styles, springs, diff, dan test tools milik [blood-native](https://github.com/erkamyaman/blood-native) — bedanya, ia menjalankannya tanpa React Native.
+Sumber: pengukuran Android dilakukan langsung pada 28 Desember 2026 di satu Mac (Blood 0.0.25, Apple clang 21, Python 3.9.6, Android SDK 37, NDK 28.2) dan satu HP fisik lewat wireless adb; status dan angka iPhone berasal dari README [bone-native](https://github.com/tuancookiez-hub/bone-native). Bone Native lahir dari views, styles, springs, diff, dan test tools milik [blood-native](https://github.com/erkamyaman/blood-native) — bedanya, ia menjalankannya tanpa React Native.
