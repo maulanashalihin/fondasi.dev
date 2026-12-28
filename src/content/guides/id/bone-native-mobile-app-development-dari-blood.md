@@ -130,11 +130,15 @@ Di HP fisik, cold start satu run lewat `am start -W` tercatat `TotalTime` 463 ms
 
 Sebagai angka pembanding kasar di mesin yang sama, app counter berbahasa Kotlin dengan View framework — bukan Compose, yang artifact-nya tidak tersedia di cache Gradle mesin ini — membutuhkan 14 detik untuk cold `assembleRelease`, menghasilkan APK release 17 KB setelah R8 tetapi APK debug 2,3 MB selama pengembangan, dan build ulang tanpa perubahan selesai dalam 0,58 detik karena daemon Gradle melewati task yang up-to-date. Perbandingan itu bukan intinya: intinya adalah build Bone selalu berada di orde detik, bukan menit, tanpa Gradle sama sekali.
 
-## iPhone, menurut README-nya
+## iPhone dari File yang Sama
 
-Bagian ini belum terukur di mesin penulis, jadi yang ditulis adalah status dari README pengembangnya. App yang dibuat dengan Bone Native sudah jalan di simulator iPhone dan iPad, dan satu app lengkap sudah dikirim ke HP fisik lewat TestFlight. Ukuran app iPhone release untuk HP fisik pada build yang tabelnya tampilkan adalah 0,41 MB, dan versi setelahnya — menurut catatan pengukuran mereka sendiri — adalah 0,44 MB, atau 0,22 MB bila ter-zip. Contoh yang memakai semua fitur sekaligus (`examples/parts`) berukuran 0,68 MB di iPhone. Live reload di simulator dan emulator berjalan 2 sampai 3 detik dengan state utuh; di HP iPhone fisik hal itu belum pernah dicoba dan mekanismenya meng-install ulang app.
+File `app.blood` yang sama menghasilkan app iPhone. Build-nya menargetkan simulator lewat `simctl` atau HP fisik lewat `bone build ios --phone` — perintah lengkapnya sudah ada di bagian Memulai — dengan syarat Mac dan Xcode: penulis framework memakai Xcode 27, dan app yang dihasilkan meminta iOS 17.4 atau lebih baru. Hasil build-nya adalah bundle `.app` biasa, dibuka di Simulator dan di-install ke perangkat yang sedang booted.
 
-Di mesin penulis, `bone doctor` menjawab iPhone "not possible here yet" karena Xcode belum terinstall — yang ada baru Command Line Tools. Jadi seluruh angka iPhone di atas adalah angka penulis framework, bukan pengukuran sesi ini.
+Untuk HP fisik, signing menentukan bisa atau tidaknya app dipasang. Sertifikat Apple sendiri bisa dipakai langsung, atau `tools/testflight.sh` menandatangani app dan mengirimnya ke TestFlight dengan kunci App Store Connect. Jalur itulah yang sudah pernah dilalui satu app lengkap sampai berjalan di HP iPhone asli. Di simulator, iPad juga sudah dicoba — rotasi, jendela berbagai ukuran, dan sheet yang muncul di tengah layar — meski belum pernah dicoba berdampingan dengan app kedua.
+
+Ukuran app iPhone release untuk HP fisik adalah 0,44 MB pada versi terakhir yang penulis framework ukur, 0,22 MB bila ter-zip; App Store mengemas app sedikit berbeda dari file lepasnya. Contoh yang memakai semua fitur sekaligus, `examples/parts`, berukuran 0,68 MB di iPhone. Perilaku live reload berbeda dari Android: di simulator perubahan tampil dalam 2 sampai 3 detik dengan state utuh, sedangkan di HP iPhone fisik mekanismenya meng-install ulang app dan itu diakui belum pernah dicoba.
+
+Di mesin penulis artikel ini iPhone belum bisa di-build: Xcode belum terinstall di sini, yang ada baru Command Line Tools, dan `bone doctor` menolak bagian iPhone sampai syarat itu ada. Jadi angka iPhone di atas adalah pengukuran penulis framework atas release build mereka sendiri, sementara pengukuran sesi ini baru mencakup Android.
 
 ## Batasnya
 
