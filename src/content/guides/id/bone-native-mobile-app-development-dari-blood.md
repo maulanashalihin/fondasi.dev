@@ -138,8 +138,6 @@ Untuk HP fisik, signing menentukan bisa atau tidaknya app dipasang. Sertifikat A
 
 Ukuran app iPhone release untuk HP fisik adalah 0,44 MB pada versi terakhir yang penulis framework ukur, 0,22 MB bila ter-zip; App Store mengemas app sedikit berbeda dari file lepasnya. Contoh yang memakai semua fitur sekaligus, `examples/parts`, berukuran 0,68 MB di iPhone. Perilaku live reload berbeda dari Android: di simulator perubahan tampil dalam 2 sampai 3 detik dengan state utuh, sedangkan di HP iPhone fisik mekanismenya meng-install ulang app dan itu diakui belum pernah dicoba.
 
-Di mesin penulis artikel ini iPhone belum bisa di-build: Xcode belum terinstall di sini, yang ada baru Command Line Tools, dan `bone doctor` menolak bagian iPhone sampai syarat itu ada. Jadi angka iPhone di atas adalah pengukuran penulis framework atas release build mereka sendiri, sementara pengukuran sesi ini baru mencakup Android.
-
 ## Batasnya
 
 Bone Native v0.1.0 dan Blood sendiri masih pre-alpha: API bisa berubah antar-versi tanpa pemberitahuan, dan Bone membutuhkan Blood 0.0.25 sedangkan framework saudaranya mem-pin 0.0.23, jadi keduanya tidak bisa dicampur dalam satu workspace. Build Android default hanya untuk arm64; target x86_64 untuk emulator disebut script build-nya sendiri membutuhkan target Blood yang belum tersedia di versi ini. Belum ada app Bone yang release ke store mana pun, dan sistem update tanpa store belum pernah melewati review Apple maupun Google. Bluetooth, motion sensor, contacts, calendar, home screen widget, lokasi dan unduhan saat app tertutup, serta web dan desktop belum ada.
