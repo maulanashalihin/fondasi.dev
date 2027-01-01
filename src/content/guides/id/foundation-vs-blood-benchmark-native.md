@@ -1,6 +1,6 @@
 ---
 title: "Blood Punya Lawan Serius Bernama Foundation"
-description: "Foundation lahir dari framework Go untuk routing dan dependency injection, lalu menjadi bahasa sendiri. Blood tumbuh dari model store dan capability. Keduanya bertemu pada benchmark yang sama, dan hasilnya tidak memihak siapa pun secara bersih."
+description: "Foundation lahir terinspirasi Go, lalu menjadi bahasa sendiri dengan state machine dan dependency injection sebagai konstruksi bahasa. Blood lahir terinspirasi Rust, lalu mengambil jalannya sendiri lewat model store dan capability. Keduanya bertemu pada benchmark yang sama — siapa pemenangnya?"
 category: "performance"
 publishedAt: "2027-01-01"
 readingTime: "9 menit baca"
