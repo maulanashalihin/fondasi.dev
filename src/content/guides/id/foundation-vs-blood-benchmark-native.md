@@ -1,6 +1,6 @@
 ---
 title: "Blood Punya Lawan Serius Bernama Foundation"
-description: "Foundation 1.7.11 menantang Blood 0.0.30 pada program yang sama di Apple M4: komputasi serial seri, hashmap Foundation menang, parloop dan build ulang berpihak ke Blood."
+description: "Saya adu Foundation 1.7.11 melawan Blood 0.0.30 pada program yang sama di Apple M4. Komputasinya seri; hashmap, parloop, build ulang, dan memorinya berpihak bergantian. Tidak ada pemenang bersih."
 category: "performance"
 publishedAt: "2027-01-01"
 readingTime: "9 menit baca"
