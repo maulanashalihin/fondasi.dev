@@ -1,25 +1,19 @@
 ---
-title: "Parloop Selisih 3×, Hashmap Terbalik: Saya Mengukur Foundation vs Blood di Satu Program yang Sama"
-description: "Saya menulis program yang sama dalam Foundation 1.7.11 dan Blood 0.0.30, lalu mengukurnya di Apple M4. Komputasi serial seri — tetapi parloop selisih 3×, hashmap berpihak sebaliknya, dan build, binary, serta memori tidak punya pemenang yang sama."
+title: "Blood Ketemu Lawan Sebenarnya: Foundation Seri di Komputasi, Menang di Hashmap"
+description: "Foundation 1.7.11 adalah penantang serius Blood. Diukur pada program yang sama di Apple M4, komputasi serialnya seri dan hashmapnya menang, tetapi parloop, strings, build ulang, dan baseline memorinya berpihak ke Blood."
 category: "performance"
 publishedAt: "2027-01-01"
 readingTime: "9 menit baca"
 relatedProject: "fondasi-blood"
 ---
 
-[lang.foundation](https://lang.foundation/) muncul sebagai penantang langsung Blood: bahasa native, tanpa garbage collector, ownership yang diperiksa compiler, state machine dan dependency injection yang dinyatakan di kode. Situsnya mengklaim skor agregat mengungguli Rust, C, dan Go. Blood tidak kalah berisik: 33.811 star dalam tiga minggu sejak repository-nya dibuat.
+Blood tidak lagi sendirian. [Foundation](https://lang.foundation/) datang sebagai penantang langsung: bahasa native tanpa garbage collector, ownership yang diperiksa compiler, state machine dan dependency injection yang dinyatakan di kode, registry paket publik, dan situs yang mengklaim skor agregat mengungguli Rust, C, dan Go. Blood sendiri sedang naik daun — 33.811 star dalam tiga minggu sejak repository-nya dibuat.
 
-Saya tidak mengukur klaim siapa pun. Saya instal Foundation 1.7.11, menaikkan Blood lokal ke 0.0.30, menulis satu program delapan workload sebanyak dua kali — sekali dalam Foundation, sekali dalam Blood — memaksa kedua program mencetak checksum yang identik, lalu menjalankan keduanya di Apple M4 yang sama.
+Klaim tidak menyelesaikan apa pun, jadi saya ukur keduanya. Saya instal Foundation 1.7.11 berdampingan dengan Blood 0.0.30, menulis program delapan workload yang sama sebanyak dua kali, memaksa kedua program mencetak checksum yang identik, lalu menjalankannya di Apple M4 yang sama.
 
-Hasilnya menolak pemenang bersih. Loop 300 juta iterasi: 314,4 ms lawan 316,3 ms, seri. Mandelbrot: 132,0 lawan 128,9 ms, seri. Lalu sisanya berantakan ke arah yang berbeda-beda:
+Tidak ada kemenangan bersih. Komputasi serial seri sampai satu digit persen: loop 300 juta iterasi 314,4 ms lawan 316,3 ms, Mandelbrot 132,0 lawan 128,9 ms. Hashmap Foundation menang waktu dan memori. Parloop Blood menang 24,6 ms lawan 80,2 ms dan strings 3,6 ms lawan 9,1 ms. Forge Foundation membangun tercepat, 82 ms, tetapi menjalankan parloop dua kali lebih lambat dari backend LLVM-nya sendiri. Blood membangun ulang dalam 6,3 ms saat tidak ada perubahan.
 
-- Parloop Blood **24,6 ms** lawan Foundation **80,2 ms** — selisih 3,3× pada pekerjaan yang sama.
-- Hashmap justru terbalik: Foundation **19,8 ms**, Blood **25,9 ms**, dan memori Blood 45% lebih besar.
-- Backend Forge Foundation membangun program ini dalam **82 ms**, tercepat dari semua konfigurasi, tetapi parloop-nya **159,7 ms** — dua kali lebih lambat dari backend LLVM-nya sendiri.
-- Blood membangun ulang program yang sama dalam **6,3 ms** saat tidak ada perubahan, karena store-nya membuktikan pekerjaan itu sudah selesai.
-- Strings Blood **3,6 ms** lawan **9,1 ms**, sementara sort praktis seri.
-
-Itu yang saya kejar di bawah ini: bukan bahasa mana yang menang, melainkan di titik mana masing-masing menang dan kalah, diukur pada program yang sama.
+Itulah yang membuat Foundation lawan yang sebenarnya: bukan karena ia menyapu semua angka — ia tidak — melainkan karena tidak ada satu dimensi pun yang bisa dipakai untuk menutup perbandingan ini dengan satu kata. Di mana masing-masing menang, dan di mana kalah, adalah isi tulisan ini.
 
 ## Dua bahasa ini sama-sama menolak bug yang sama
 
@@ -141,7 +135,7 @@ Memori compiler saya ukur sekali per konfigurasi, jadi ini angka kasar: build be
 
 Satu mesin, satu sesi, delapan microbenchmark yang saya tulis untuk perbandingan ini. Tidak ada HTTP, tidak ada JSON, tidak ada file I/O, tidak ada alokasi pohon. Siapa pun yang memindahkan angka ini menjadi klaim "bahasa X lebih cepat" tanpa menyebut workload-nya sedang menipu.
 
-Matmul memberi contoh kenapa. Build Blood sebelum workload parloop saya tambahkan terukur sekitar 30 ms untuk matmul yang sama; program finalnya stabil di 61,2 ms. Menambah kode `PoolTasks` mengubah keputusan optimizer di dalam satu fungsi raksasa. Angka di tabel adalah program final apa adanya — tetapi rasio matmul tunggal tidak cukup kuat untuk headline, dan saya tidak memakainya sebagai headline di atas.
+Matmul memberi contoh kenapa. Build Blood sebelum workload parloop saya tambahkan terukur sekitar 30 ms untuk matmul yang sama; program finalnya stabil di 61,2 ms. Menambah kode `PoolTasks` mengubah keputusan optimizer di dalam satu fungsi raksasa. Angka di tabel adalah program final apa adanya — tetapi rasio matmul tunggal tidak cukup kuat untuk disimpulkan sebagai keunggulan compiler.
 
 Kedua bahasa juga bergerak terlalu cepat untuk hasil ini bertahan lama. Foundation merilis 1.7.8, 1.7.9, 1.7.10, dan 1.7.11 dalam rentang 30–31 Desember 2026. Blood 0.0.29 membawa 365 aturan migrasi, disusul 0.0.30 yang diff API publiknya nol. Angka di tulisan ini berlaku untuk Foundation 1.7.11 dan Blood 0.0.30 pada 1 Januari 2027, bukan untuk nama bahasanya selamanya.
 
