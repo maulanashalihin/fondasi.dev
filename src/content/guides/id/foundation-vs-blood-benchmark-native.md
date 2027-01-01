@@ -1,6 +1,6 @@
 ---
 title: "Blood Punya Lawan Serius Bernama Foundation"
-description: "Saya adu Foundation 1.7.11 melawan Blood 0.0.30 pada program yang sama di Apple M4. Komputasinya seri; hashmap, parloop, build ulang, dan memorinya berpihak bergantian. Tidak ada pemenang bersih."
+description: "Blood akhirnya punya penantang yang membawa senjata yang tidak dimilikinya: state machine dan dependency injection sebagai konstruksi bahasa. Saya mengukur Foundation melawan Blood pada program yang sama di Apple M4 — komputasinya seri, tetapi tidak ada dimensi lain yang berpihak sama."
 category: "performance"
 publishedAt: "2027-01-01"
 readingTime: "9 menit baca"
