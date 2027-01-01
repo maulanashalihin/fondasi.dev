@@ -1,6 +1,6 @@
 ---
 title: "Blood Punya Lawan Serius Bernama Foundation"
-description: "Blood akhirnya punya penantang yang membawa senjata yang tidak dimilikinya: state machine dan dependency injection sebagai konstruksi bahasa. Saya mengukur Foundation melawan Blood pada program yang sama di Apple M4 — komputasinya seri, tetapi tidak ada dimensi lain yang berpihak sama."
+description: "Foundation lahir dari framework Go untuk routing dan dependency injection, lalu menjadi bahasa sendiri. Blood tumbuh dari model store dan capability. Keduanya bertemu pada benchmark yang sama, dan hasilnya tidak memihak siapa pun secara bersih."
 category: "performance"
 publishedAt: "2027-01-01"
 readingTime: "9 menit baca"
